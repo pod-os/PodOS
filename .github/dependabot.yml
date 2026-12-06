@@ -8,12 +8,22 @@ updates:
     open-pull-requests-limit: 5
     ignore:
       - dependency-name: "*"
+        
         update-types:
           - "version-update:semver-major"
     groups:
+      # dev dependencies
+      babel:
+        patterns:
+          - "@babel/*"
+      happy-dom:
+        patterns:
+          - "happy-dom"
       dev-dependencies:
         applies-to: version-updates
         dependency-type: "development"
+
+      # prod dependencies
       tiptap:
         patterns:
           - "@tiptap/*"
@@ -27,9 +37,6 @@ updates:
       uppy:
         patterns:
           - "@uppy/*"
-      babel:
-        patterns:
-          - "@babel/*"
       shoelace:
         patterns:
           - "@shoelace-style/*"
