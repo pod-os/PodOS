@@ -17,6 +17,10 @@ updates:
       tiptap:
         patterns:
           - "@tiptap/*"
+      codemirror:
+        patterns:
+          - "@codemirror/*"
+          - "codemirror"
       stencil:
         patterns:
           - "@stencil/*"
