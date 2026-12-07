@@ -45,6 +45,10 @@ export const AvailableTools: { [key: string]: ToolConfig } = {
     icon: 'code-slash',
     types: [
       {
+        uri: mimeType('text/html'),
+        priority: 10,
+      },
+      {
         uri: mimeType('text/markdown'),
         priority: 10,
       },

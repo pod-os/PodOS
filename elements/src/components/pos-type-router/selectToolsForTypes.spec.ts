@@ -50,7 +50,7 @@ describe('select tools for types', () => {
       { uri: 'http://www.w3.org/ns/ldp#Resource', label: 'Resource' },
     ];
     const tools = selectToolsForTypes(types);
-    expect(tools).toEqual([AvailableTools.DocumentViewer, AvailableTools.Generic, AvailableTools.Attachments]);
+    expect(tools).toEqual([AvailableTools.DocumentViewer, AvailableTools.SourceEditor, AvailableTools.Generic, AvailableTools.Attachments]);
   });
 
   it('favours document viewer over other apps for markdown document', () => {
