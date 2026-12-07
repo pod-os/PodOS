@@ -30,6 +30,7 @@ updates:
       codemirror:
         patterns:
           - "@codemirror/*"
+          - "@uiw/codemirror-*"
           - "codemirror"
       stencil:
         patterns:
