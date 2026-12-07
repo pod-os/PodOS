@@ -21,10 +21,22 @@ jobs:
           node-version: lts/*
 
       - run: npm ci
+      - name: Get Playwright version
+        id: pw-version
+        run: echo "version=$(npx playwright --version)" >> "$GITHUB_OUTPUT"
+        working-directory: ./elements
       - run: npm run lint --workspace=core --workspace elements --if-present
       - run: npm run typecheck --workspace=core
       - run: npm run build --workspace=core
       - run: npm run build --workspace=elements
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw-version.outputs.version }}
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+        working-directory: ./elements
       - run: npm test --workspace=core --workspace elements
       - name: Save @pod-os/core build
         if: github.ref == 'refs/heads/main'
