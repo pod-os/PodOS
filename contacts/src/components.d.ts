@@ -256,6 +256,8 @@ declare global {
     }
 }
 declare namespace LocalJSX {
+    type OneOf<K extends string, PropT, AttrT = PropT> = { [P in K]: PropT } & { [P in `attr:${K}`]?: never } | { [P in `attr:${K}`]: AttrT } & { [P in K]?: never };
+
     interface PosContactsAddressBookPage {
         "uri": string;
     }
@@ -309,18 +311,41 @@ declare namespace LocalJSX {
     }
     interface PosContactsWelcomePage {
     }
+
+    interface PosContactsAddressBookPageAttributes {
+        "uri": string;
+    }
+    interface PosContactsContactDetailsAttributes {
+        "uri": string;
+    }
+    interface PosContactsCreateNewContactAttributes {
+        "addressBookUri": string;
+    }
+    interface PosContactsCreateNewContactFormAttributes {
+        "addressBookUri": string;
+    }
+    interface PosContactsGroupDetailsAttributes {
+        "uri": string;
+    }
+    interface PosContactsListAddressBooksAttributes {
+        "webId": string;
+    }
+    interface PosContactsLoadingSpinnerAttributes {
+        "defer": number;
+    }
+
     interface IntrinsicElements {
-        "pos-contacts-address-book-page": PosContactsAddressBookPage;
+        "pos-contacts-address-book-page": Omit<PosContactsAddressBookPage, keyof PosContactsAddressBookPageAttributes> & { [K in keyof PosContactsAddressBookPage & keyof PosContactsAddressBookPageAttributes]?: PosContactsAddressBookPage[K] } & { [K in keyof PosContactsAddressBookPage & keyof PosContactsAddressBookPageAttributes as `attr:${K}`]?: PosContactsAddressBookPageAttributes[K] } & { [K in keyof PosContactsAddressBookPage & keyof PosContactsAddressBookPageAttributes as `prop:${K}`]?: PosContactsAddressBookPage[K] } & OneOf<"uri", PosContactsAddressBookPage["uri"], PosContactsAddressBookPageAttributes["uri"]>;
         "pos-contacts-app": PosContactsApp;
-        "pos-contacts-contact-details": PosContactsContactDetails;
+        "pos-contacts-contact-details": Omit<PosContactsContactDetails, keyof PosContactsContactDetailsAttributes> & { [K in keyof PosContactsContactDetails & keyof PosContactsContactDetailsAttributes]?: PosContactsContactDetails[K] } & { [K in keyof PosContactsContactDetails & keyof PosContactsContactDetailsAttributes as `attr:${K}`]?: PosContactsContactDetailsAttributes[K] } & { [K in keyof PosContactsContactDetails & keyof PosContactsContactDetailsAttributes as `prop:${K}`]?: PosContactsContactDetails[K] } & OneOf<"uri", PosContactsContactDetails["uri"], PosContactsContactDetailsAttributes["uri"]>;
         "pos-contacts-contact-list": PosContactsContactList;
-        "pos-contacts-create-new-contact": PosContactsCreateNewContact;
-        "pos-contacts-create-new-contact-form": PosContactsCreateNewContactForm;
+        "pos-contacts-create-new-contact": Omit<PosContactsCreateNewContact, keyof PosContactsCreateNewContactAttributes> & { [K in keyof PosContactsCreateNewContact & keyof PosContactsCreateNewContactAttributes]?: PosContactsCreateNewContact[K] } & { [K in keyof PosContactsCreateNewContact & keyof PosContactsCreateNewContactAttributes as `attr:${K}`]?: PosContactsCreateNewContactAttributes[K] } & { [K in keyof PosContactsCreateNewContact & keyof PosContactsCreateNewContactAttributes as `prop:${K}`]?: PosContactsCreateNewContact[K] } & OneOf<"addressBookUri", PosContactsCreateNewContact["addressBookUri"], PosContactsCreateNewContactAttributes["addressBookUri"]>;
+        "pos-contacts-create-new-contact-form": Omit<PosContactsCreateNewContactForm, keyof PosContactsCreateNewContactFormAttributes> & { [K in keyof PosContactsCreateNewContactForm & keyof PosContactsCreateNewContactFormAttributes]?: PosContactsCreateNewContactForm[K] } & { [K in keyof PosContactsCreateNewContactForm & keyof PosContactsCreateNewContactFormAttributes as `attr:${K}`]?: PosContactsCreateNewContactFormAttributes[K] } & { [K in keyof PosContactsCreateNewContactForm & keyof PosContactsCreateNewContactFormAttributes as `prop:${K}`]?: PosContactsCreateNewContactForm[K] } & OneOf<"addressBookUri", PosContactsCreateNewContactForm["addressBookUri"], PosContactsCreateNewContactFormAttributes["addressBookUri"]>;
         "pos-contacts-email-addresses": PosContactsEmailAddresses;
-        "pos-contacts-group-details": PosContactsGroupDetails;
+        "pos-contacts-group-details": Omit<PosContactsGroupDetails, keyof PosContactsGroupDetailsAttributes> & { [K in keyof PosContactsGroupDetails & keyof PosContactsGroupDetailsAttributes]?: PosContactsGroupDetails[K] } & { [K in keyof PosContactsGroupDetails & keyof PosContactsGroupDetailsAttributes as `attr:${K}`]?: PosContactsGroupDetailsAttributes[K] } & { [K in keyof PosContactsGroupDetails & keyof PosContactsGroupDetailsAttributes as `prop:${K}`]?: PosContactsGroupDetails[K] } & OneOf<"uri", PosContactsGroupDetails["uri"], PosContactsGroupDetailsAttributes["uri"]>;
         "pos-contacts-group-list": PosContactsGroupList;
-        "pos-contacts-list-address-books": PosContactsListAddressBooks;
-        "pos-contacts-loading-spinner": PosContactsLoadingSpinner;
+        "pos-contacts-list-address-books": Omit<PosContactsListAddressBooks, keyof PosContactsListAddressBooksAttributes> & { [K in keyof PosContactsListAddressBooks & keyof PosContactsListAddressBooksAttributes]?: PosContactsListAddressBooks[K] } & { [K in keyof PosContactsListAddressBooks & keyof PosContactsListAddressBooksAttributes as `attr:${K}`]?: PosContactsListAddressBooksAttributes[K] } & { [K in keyof PosContactsListAddressBooks & keyof PosContactsListAddressBooksAttributes as `prop:${K}`]?: PosContactsListAddressBooks[K] } & OneOf<"webId", PosContactsListAddressBooks["webId"], PosContactsListAddressBooksAttributes["webId"]>;
+        "pos-contacts-loading-spinner": Omit<PosContactsLoadingSpinner, keyof PosContactsLoadingSpinnerAttributes> & { [K in keyof PosContactsLoadingSpinner & keyof PosContactsLoadingSpinnerAttributes]?: PosContactsLoadingSpinner[K] } & { [K in keyof PosContactsLoadingSpinner & keyof PosContactsLoadingSpinnerAttributes as `attr:${K}`]?: PosContactsLoadingSpinnerAttributes[K] } & { [K in keyof PosContactsLoadingSpinner & keyof PosContactsLoadingSpinnerAttributes as `prop:${K}`]?: PosContactsLoadingSpinner[K] };
         "pos-contacts-open-address-book": PosContactsOpenAddressBook;
         "pos-contacts-phone-numbers": PosContactsPhoneNumbers;
         "pos-contacts-router": PosContactsRouter;
@@ -331,21 +356,21 @@ export { LocalJSX as JSX };
 declare module "@stencil/core" {
     export namespace JSX {
         interface IntrinsicElements {
-            "pos-contacts-address-book-page": LocalJSX.PosContactsAddressBookPage & JSXBase.HTMLAttributes<HTMLPosContactsAddressBookPageElement>;
-            "pos-contacts-app": LocalJSX.PosContactsApp & JSXBase.HTMLAttributes<HTMLPosContactsAppElement>;
-            "pos-contacts-contact-details": LocalJSX.PosContactsContactDetails & JSXBase.HTMLAttributes<HTMLPosContactsContactDetailsElement>;
-            "pos-contacts-contact-list": LocalJSX.PosContactsContactList & JSXBase.HTMLAttributes<HTMLPosContactsContactListElement>;
-            "pos-contacts-create-new-contact": LocalJSX.PosContactsCreateNewContact & JSXBase.HTMLAttributes<HTMLPosContactsCreateNewContactElement>;
-            "pos-contacts-create-new-contact-form": LocalJSX.PosContactsCreateNewContactForm & JSXBase.HTMLAttributes<HTMLPosContactsCreateNewContactFormElement>;
-            "pos-contacts-email-addresses": LocalJSX.PosContactsEmailAddresses & JSXBase.HTMLAttributes<HTMLPosContactsEmailAddressesElement>;
-            "pos-contacts-group-details": LocalJSX.PosContactsGroupDetails & JSXBase.HTMLAttributes<HTMLPosContactsGroupDetailsElement>;
-            "pos-contacts-group-list": LocalJSX.PosContactsGroupList & JSXBase.HTMLAttributes<HTMLPosContactsGroupListElement>;
-            "pos-contacts-list-address-books": LocalJSX.PosContactsListAddressBooks & JSXBase.HTMLAttributes<HTMLPosContactsListAddressBooksElement>;
-            "pos-contacts-loading-spinner": LocalJSX.PosContactsLoadingSpinner & JSXBase.HTMLAttributes<HTMLPosContactsLoadingSpinnerElement>;
-            "pos-contacts-open-address-book": LocalJSX.PosContactsOpenAddressBook & JSXBase.HTMLAttributes<HTMLPosContactsOpenAddressBookElement>;
-            "pos-contacts-phone-numbers": LocalJSX.PosContactsPhoneNumbers & JSXBase.HTMLAttributes<HTMLPosContactsPhoneNumbersElement>;
-            "pos-contacts-router": LocalJSX.PosContactsRouter & JSXBase.HTMLAttributes<HTMLPosContactsRouterElement>;
-            "pos-contacts-welcome-page": LocalJSX.PosContactsWelcomePage & JSXBase.HTMLAttributes<HTMLPosContactsWelcomePageElement>;
+            "pos-contacts-address-book-page": LocalJSX.IntrinsicElements["pos-contacts-address-book-page"] & JSXBase.HTMLAttributes<HTMLPosContactsAddressBookPageElement>;
+            "pos-contacts-app": LocalJSX.IntrinsicElements["pos-contacts-app"] & JSXBase.HTMLAttributes<HTMLPosContactsAppElement>;
+            "pos-contacts-contact-details": LocalJSX.IntrinsicElements["pos-contacts-contact-details"] & JSXBase.HTMLAttributes<HTMLPosContactsContactDetailsElement>;
+            "pos-contacts-contact-list": LocalJSX.IntrinsicElements["pos-contacts-contact-list"] & JSXBase.HTMLAttributes<HTMLPosContactsContactListElement>;
+            "pos-contacts-create-new-contact": LocalJSX.IntrinsicElements["pos-contacts-create-new-contact"] & JSXBase.HTMLAttributes<HTMLPosContactsCreateNewContactElement>;
+            "pos-contacts-create-new-contact-form": LocalJSX.IntrinsicElements["pos-contacts-create-new-contact-form"] & JSXBase.HTMLAttributes<HTMLPosContactsCreateNewContactFormElement>;
+            "pos-contacts-email-addresses": LocalJSX.IntrinsicElements["pos-contacts-email-addresses"] & JSXBase.HTMLAttributes<HTMLPosContactsEmailAddressesElement>;
+            "pos-contacts-group-details": LocalJSX.IntrinsicElements["pos-contacts-group-details"] & JSXBase.HTMLAttributes<HTMLPosContactsGroupDetailsElement>;
+            "pos-contacts-group-list": LocalJSX.IntrinsicElements["pos-contacts-group-list"] & JSXBase.HTMLAttributes<HTMLPosContactsGroupListElement>;
+            "pos-contacts-list-address-books": LocalJSX.IntrinsicElements["pos-contacts-list-address-books"] & JSXBase.HTMLAttributes<HTMLPosContactsListAddressBooksElement>;
+            "pos-contacts-loading-spinner": LocalJSX.IntrinsicElements["pos-contacts-loading-spinner"] & JSXBase.HTMLAttributes<HTMLPosContactsLoadingSpinnerElement>;
+            "pos-contacts-open-address-book": LocalJSX.IntrinsicElements["pos-contacts-open-address-book"] & JSXBase.HTMLAttributes<HTMLPosContactsOpenAddressBookElement>;
+            "pos-contacts-phone-numbers": LocalJSX.IntrinsicElements["pos-contacts-phone-numbers"] & JSXBase.HTMLAttributes<HTMLPosContactsPhoneNumbersElement>;
+            "pos-contacts-router": LocalJSX.IntrinsicElements["pos-contacts-router"] & JSXBase.HTMLAttributes<HTMLPosContactsRouterElement>;
+            "pos-contacts-welcome-page": LocalJSX.IntrinsicElements["pos-contacts-welcome-page"] & JSXBase.HTMLAttributes<HTMLPosContactsWelcomePageElement>;
         }
     }
 }
