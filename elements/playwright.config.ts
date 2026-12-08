@@ -7,5 +7,7 @@ export default createConfig({
   use: {
     baseURL: 'http://localhost:3333',
     screenshot: 'only-on-failure',
+    // allow requests from test page to the in-memory solid server
+    permissions: ['local-network-access'],
   },
 });

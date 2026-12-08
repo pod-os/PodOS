@@ -23,7 +23,8 @@
     "test:unit": "vitest run --project unit-dom --project unit",
     "test:integration": "stencil-test --prod --project integration-dom",
     "test:e2e": "npx playwright test",
-    "vitest:watch": "vitest",
+    "test:e2e:ui": "npx playwright test --ui",
+    "test:watch": "vitest",
     "generate": "stencil generate"
   },
   "dependencies": {
@@ -60,6 +61,7 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
+    "@solid/community-server": "^7.3.1",
     "@stencil/playwright": "^0.6.1",
     "@stencil/vitest": "^1.16.2",
     "@testing-library/dom": "^10.4.2",
