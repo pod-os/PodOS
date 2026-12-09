@@ -17,7 +17,7 @@ export const expandCurie =
    */
   (curie: string): Result<string, ExpandCurieProblem> => {
     const [prefix, ...rest] = curie.split(":");
-    if (rest.length === 0) {
+    if (rest.length === 0 || !prefix) {
       return err({
         type: "missing-prefix",
         title: `Missing prefix`,
@@ -25,16 +25,8 @@ export const expandCurie =
         prefix: "",
       });
     }
-    const reference = rest.join(":");
 
-    if (!prefix) {
-      return err({
-        type: "missing-prefix",
-        title: `Missing prefix`,
-        detail: `"${curie}" could not be expanded to a full URI, because the prefix is empty`,
-        prefix,
-      });
-    }
+    const reference = rest.join(":");
 
     const namespace = context["@context"][prefix];
     if (!namespace) {
