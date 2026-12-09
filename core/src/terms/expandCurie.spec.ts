@@ -4,18 +4,18 @@ import { err, ok } from "neverthrow";
 
 describe("expand CURIE", () => {
   it("expands a CURIE based on the prefix defined in the context", () => {
-    const result = expandCurie("foaf:name", {
+    const result = expandCurie({
       "@context": {
         foaf: "http://xmlns.com/foaf/0.1/",
       },
-    });
+    })("foaf:name");
     expect(result).toEqual(ok("http://xmlns.com/foaf/0.1/name"));
   });
 
   it("returns an error, if the prefix is not defined", () => {
-    const result = expandCurie("foaf:name", {
+    const result = expandCurie({
       "@context": {},
-    });
+    })("foaf:name");
     expect(result).toEqual(
       err({
         type: "undefined-prefix",
