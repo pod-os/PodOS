@@ -48,4 +48,17 @@ describe("expand CURIE", () => {
       }),
     );
   });
+
+  it("returns an error, if the curie prefix is empty", () => {
+    const result = expand(":reference");
+    expect(result).toEqual(
+      err({
+        type: "missing-prefix",
+        prefix: "",
+        title: "Missing prefix",
+        detail:
+          '":reference" could not be expanded to a full URI, because the prefix is empty',
+      }),
+    );
+  });
 });

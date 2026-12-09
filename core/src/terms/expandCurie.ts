@@ -20,6 +20,15 @@ export const expandCurie =
     const prefix = parts[0];
     const reference = parts[1];
 
+    if (!prefix) {
+      return err({
+        type: "missing-prefix",
+        title: `Missing prefix`,
+        detail: `"${curie}" could not be expanded to a full URI, because the prefix is empty`,
+        prefix,
+      });
+    }
+
     if (!reference) {
       return err({
         type: "invalid-curie",
@@ -41,6 +50,6 @@ export const expandCurie =
   };
 
 export interface ExpandCurieProblem extends Problem {
-  type: "undefined-prefix" | "invalid-curie";
+  type: "undefined-prefix" | "invalid-curie" | "missing-prefix";
   prefix: string;
 }
