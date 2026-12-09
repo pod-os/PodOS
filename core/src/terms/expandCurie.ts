@@ -1,3 +1,6 @@
+import { err, ok, Result } from "neverthrow";
+import { Problem } from "../problems";
+
 /**
  * expands a CURIE based on the prefix defined in the given context
  * @param curie - a Compact URI as defined in https://www.w3.org/TR/curie/
@@ -10,10 +13,24 @@ export function expandCurie(
       [prefix: string]: string;
     };
   },
-) {
+): Result<string, ExpandCurieProblem> {
   const parts = curie.split(":");
   const prefix = parts[0];
-  const suffix = parts[1];
+  const reference = parts[1];
 
-  return context["@context"][prefix] + suffix;
+  const namespace = context["@context"][prefix];
+  if (!namespace) {
+    return err({
+      type: "undefined-prefix",
+      title: `Undefined prefix: ${prefix}`,
+      detail: `"${curie}" could not be expanded to a full URI, because the prefix "foaf" is not defined`,
+      prefix,
+    });
+  }
+  return ok(namespace + reference);
+}
+
+export interface ExpandCurieProblem extends Problem {
+  type: "undefined-prefix";
+  prefix: string;
 }
