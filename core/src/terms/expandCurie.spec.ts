@@ -14,6 +14,11 @@ describe("expand CURIE", () => {
     expect(result).toEqual(ok("http://xmlns.com/foaf/0.1/name"));
   });
 
+  it("expands a CURIE to the namespace URI if referene is missing", () => {
+    const result = expand("foaf:");
+    expect(result).toEqual(ok("http://xmlns.com/foaf/0.1/"));
+  });
+
   it("returns an error, if the prefix is not defined", () => {
     const result = expand("unknown:name");
     expect(result).toEqual(
@@ -27,24 +32,28 @@ describe("expand CURIE", () => {
     );
   });
 
-  it("returns an error, if the curie does not contain a colon", () => {
-    const result = expand("withoutcolon");
+  it("returns an error, if the prefix is not defined and reference is missing", () => {
+    const result = expand("unknown:");
     expect(result).toEqual(
       err({
-        type: "invalid-curie",
-        prefix: "withoutcolon",
-        title: 'Invalid CURIE: "withoutcolon" is missing a reference',
+        type: "undefined-prefix",
+        prefix: "unknown",
+        title: "Undefined prefix: unknown",
+        detail:
+          '"unknown:" could not be expanded to a full URI, because the prefix "unknown" is not defined',
       }),
     );
   });
 
-  it("returns an error, if the curie does not contain a reference after the colon", () => {
-    const result = expand("prefixonly:");
+  it("returns an error, if the curie does not contain a colon", () => {
+    const result = expand("withoutcolon");
     expect(result).toEqual(
       err({
-        type: "invalid-curie",
-        prefix: "prefixonly",
-        title: 'Invalid CURIE: "prefixonly:" is missing a reference',
+        type: "missing-prefix",
+        prefix: "",
+        title: "Missing prefix",
+        detail:
+          '"withoutcolon" could not be expanded to a full URI, because the prefix is empty',
       }),
     );
   });

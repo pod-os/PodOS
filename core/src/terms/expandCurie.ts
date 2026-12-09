@@ -17,6 +17,16 @@ export const expandCurie =
    */
   (curie: string): Result<string, ExpandCurieProblem> => {
     const parts = curie.split(":");
+
+    if (parts.length === 1) {
+      return err({
+        type: "missing-prefix",
+        title: `Missing prefix`,
+        detail: `"${curie}" could not be expanded to a full URI, because the prefix is empty`,
+        prefix: "",
+      });
+    }
+
     const prefix = parts[0];
     const reference = parts[1];
 
@@ -26,14 +36,6 @@ export const expandCurie =
         title: `Missing prefix`,
         detail: `"${curie}" could not be expanded to a full URI, because the prefix is empty`,
         prefix,
-      });
-    }
-
-    if (!reference) {
-      return err({
-        type: "invalid-curie",
-        prefix,
-        title: `Invalid CURIE: "${curie}" is missing a reference`,
       });
     }
 
