@@ -16,9 +16,8 @@ export const expandCurie =
    * @param curie - a Compact URI as defined in https://www.w3.org/TR/curie/
    */
   (curie: string): Result<string, ExpandCurieProblem> => {
-    const parts = curie.split(":");
-
-    if (parts.length === 1) {
+    const [prefix, ...rest] = curie.split(":");
+    if (rest.length === 0) {
       return err({
         type: "missing-prefix",
         title: `Missing prefix`,
@@ -26,9 +25,7 @@ export const expandCurie =
         prefix: "",
       });
     }
-
-    const prefix = parts[0];
-    const reference = parts[1];
+    const reference = rest.join(":");
 
     if (!prefix) {
       return err({
@@ -52,6 +49,6 @@ export const expandCurie =
   };
 
 export interface ExpandCurieProblem extends Problem {
-  type: "undefined-prefix" | "invalid-curie" | "missing-prefix";
+  type: "undefined-prefix" | "missing-prefix";
   prefix: string;
 }

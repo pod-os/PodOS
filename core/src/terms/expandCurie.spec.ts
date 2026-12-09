@@ -19,6 +19,16 @@ describe("expand CURIE", () => {
     expect(result).toEqual(ok("http://xmlns.com/foaf/0.1/"));
   });
 
+  it("expands a CURIE with a colon in the reference", () => {
+    const result = expand("foaf:foo:bar");
+    expect(result).toEqual(ok("http://xmlns.com/foaf/0.1/foo:bar"));
+  });
+
+  it("expands a CURIE with a leading colon in the reference", () => {
+    const result = expand("foaf::bar");
+    expect(result).toEqual(ok("http://xmlns.com/foaf/0.1/:bar"));
+  });
+
   it("returns an error, if the prefix is not defined", () => {
     const result = expand("unknown:name");
     expect(result).toEqual(
