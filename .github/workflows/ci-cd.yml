@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -327,6 +328,12 @@ jobs:
         run: npm install --package-lock-only --ignore-scripts
       - name: Commit and push version bumps
         run: |
+          BRANCH="chore/bump-dev-versions-${{ github.run_id }}"
+          git checkout -b "$BRANCH"
           git add core/package.json elements/package.json package-lock.json
           git commit -m "chore: bump to next development versions [skip ci]"
-          git push
+          git push origin "$BRANCH"
+          echo "The commit message carries [skip ci], so no pipeline runs on the branch and the required 'build' check stays pending, keeping the PR unmergeable until it is green."
+          echo "Open a pull request from $BRANCH to main, then trigger this workflow manually on the branch to run the required 'build' check."
+          echo "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/workflows/ci-cd.yml?query=branch%3A$BRANCH"
+          echo "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$BRANCH"

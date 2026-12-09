@@ -5,6 +5,7 @@ on:
     paths:
       - contacts/**
       - .github/workflows/contacts-ci-cd.yml
+  workflow_dispatch:
 
 jobs:
   build:
@@ -138,9 +139,15 @@ jobs:
         run: npm install --package-lock-only
       - name: Commit and push version bumps
         run: |
+          BRANCH="chore/contacts-bump-dev-versions-${{ github.run_id }}"
+          git checkout -b "$BRANCH"
           git add contacts/package.json package-lock.json
           git commit -m "chore(contacts): bump to next development versions [skip ci]"
-          git push
+          git push origin "$BRANCH"
+          echo "The commit message carries [skip ci], so no pipeline runs on the branch and the required 'build' check stays pending, keeping the PR unmergeable until it is green."
+          echo "Open a pull request from $BRANCH to main, then trigger this workflow manually on the branch to run the required 'build' check."
+          echo "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/workflows/contacts-ci-cd.yml?query=branch%3A$BRANCH"
+          echo "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$BRANCH"
 
   deploy-pod-os-contacts-app:
     needs: build
