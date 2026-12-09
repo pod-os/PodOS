@@ -1,5 +1,9 @@
 # Do not use Stencil E2E Tests
 
+## Status
+
+superseded by [0020-component-level-e2e-testing-with-stencil-playwright.md](0020-component-level-e2e-testing-with-stencil-playwright.md)
+
 ## Context and Problem Statement
 
 PodOS elements are build with [Stencil](https://stenciljs.com). The official
