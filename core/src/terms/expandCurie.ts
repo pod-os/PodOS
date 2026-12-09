@@ -20,12 +20,20 @@ export const expandCurie =
     const prefix = parts[0];
     const reference = parts[1];
 
+    if (!reference) {
+      return err({
+        type: "invalid-curie",
+        prefix,
+        title: `Invalid CURIE: "${curie}" is missing a reference`,
+      });
+    }
+
     const namespace = context["@context"][prefix];
     if (!namespace) {
       return err({
         type: "undefined-prefix",
         title: `Undefined prefix: ${prefix}`,
-        detail: `"${curie}" could not be expanded to a full URI, because the prefix "foaf" is not defined`,
+        detail: `"${curie}" could not be expanded to a full URI, because the prefix "${prefix}" is not defined`,
         prefix,
       });
     }
@@ -33,6 +41,6 @@ export const expandCurie =
   };
 
 export interface ExpandCurieProblem extends Problem {
-  type: "undefined-prefix";
+  type: "undefined-prefix" | "invalid-curie";
   prefix: string;
 }
