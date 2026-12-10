@@ -60,6 +60,19 @@ test.describe("Source Editor", () => {
       await expect(editor.getStatus()).toContainText("all saved");
     });
 
+    // FIXME Currently the data tool does not update because the rdflib store is not aware of the changes that bypassed it
+    await test.step.skip(
+      "and the Data tool shows the updated data",
+      async () => {
+        const dataPage = await toolSelect.openDataTool(
+          "An updated turtle file",
+        );
+        await expect(dataPage.heading()).toHaveText("An updated turtle file");
+        await expect(dataPage.overview()).toHaveText(/Updated description/);
+        await toolSelect.openSrcTool();
+      },
+    );
+
     await test.step("and the changes survive a page refresh", async () => {
       await page.reload();
       await expect(editor.textbox()).toContainText(
