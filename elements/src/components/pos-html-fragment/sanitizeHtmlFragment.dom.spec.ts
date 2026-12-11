@@ -8,4 +8,10 @@ describe('sanitizeHtmlFragment', () => {
 
     expect(sanitizeHtmlFragment(dirty)).toBe('<article><h1>Pasta</h1></article>');
   });
+
+  it('keeps trusted pos elements for rendering in the page', () => {
+    const html = '<h1><pos-label></pos-label></h1>';
+
+    expect(sanitizeHtmlFragment(html)).toBe(html);
+  });
 });
