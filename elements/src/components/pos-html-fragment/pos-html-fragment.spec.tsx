@@ -26,6 +26,19 @@ describe('pos-html-fragment', () => {
     expect(page.root.innerHTML).toEqualHtml('<h1>Pasta</h1>');
   });
 
+  it('shows a progress bar while the fragment is loading', async () => {
+    const os = mockPodOS();
+    mockOsProvider(os);
+    vi.when(os.files().fetchFile)
+      .calledWith('https://pod.test/tools/recipe.html')
+      .thenReturn(new Promise(() => null));
+
+    const page = await render(<pos-html-fragment src="https://pod.test/tools/recipe.html"></pos-html-fragment>);
+    await page.waitForChanges();
+
+    expect(page.root.querySelector('sl-progress-bar')).not.toBeNull();
+  });
+
   it('renders a broken file when the fragment cannot be fetched', async () => {
     const os = mockPodOS();
     mockOsProvider(os);
