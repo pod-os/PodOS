@@ -42,7 +42,10 @@ export class PosHtmlFragment implements PodOsAware {
       const file = await this.os.files().fetchFile(this.src);
       const blob = file.blob();
       if (blob) {
-        this.html = sanitizeHtmlFragment(await blob.text());
+        const result = sanitizeHtmlFragment(await blob.text());
+        if (result.isOk()) {
+          this.html = result.value;
+        }
       } else {
         this.brokenFile = file as BrokenFileData;
       }
