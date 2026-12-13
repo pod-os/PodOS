@@ -66,7 +66,7 @@
     "mime": "^4.1.2",
     "neverthrow": "^8.2.0",
     "rdf-namespaces": "^1.17.0",
-    "rdflib": "2.4.1",
+    "rdflib": "2.4.2",
     "rxjs": "^7.8.2",
     "slugify": "^1.6.9",
     "url": "^0.11.4",
