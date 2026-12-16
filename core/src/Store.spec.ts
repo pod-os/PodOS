@@ -397,6 +397,92 @@ describe("Store", () => {
     });
   });
 
+  describe("refresh document", () => {
+    it("force re-fetches a things document", async () => {
+      // given a thing has been fetched to the store
+      const mockSession = {
+        authenticatedFetch: vi.fn(),
+      } as unknown as PodOsSession;
+      vi.when(mockSession.authenticatedFetch)
+        .calledWith("https://pod.test/resource", expect.anything())
+        .thenResolveOnce({
+          ok: true,
+          status: 200,
+          statusText: "OK",
+          headers: new Headers({
+            "Content-Type": "text/turtle",
+          }),
+          text: () =>
+            Promise.resolve(
+              '<https://pod.test/resource#it> <https://pod.test/vocab/predicate> "literal value" .',
+            ),
+        } as Response);
+      const internalStore = graph();
+      const store = new Store(mockSession, undefined, undefined, internalStore);
+      await store.fetch("https://pod.test/resource#it");
+
+      // and the next time it is fetched, the document returns updated data
+      vi.when(mockSession.authenticatedFetch)
+        .calledWith("https://pod.test/resource", expect.anything())
+        .thenResolveOnce({
+          ok: true,
+          status: 200,
+          statusText: "OK",
+          headers: new Headers({
+            "Content-Type": "text/turtle",
+          }),
+          text: () =>
+            Promise.resolve(
+              '<https://pod.test/resource#it> <https://pod.test/vocab/predicate> "updated value" .',
+            ),
+        } as Response);
+
+      // when the document is refreshed
+      await store.refreshDocument("https://pod.test/resource#it");
+      // then the document is re-fetched
+      expect(mockSession.authenticatedFetch).toHaveBeenCalledTimes(2);
+      // and the store contains updated data only
+      expect(
+        internalStore.statementsMatching(
+          null,
+          null,
+          null,
+          sym("https://pod.test/resource"),
+        ),
+      ).toEqual([
+        {
+          graph: {
+            classOrder: 5,
+            termType: "NamedNode",
+            value: "https://pod.test/resource",
+          },
+          object: {
+            classOrder: 1,
+            datatype: {
+              classOrder: 5,
+              termType: "NamedNode",
+              value: "http://www.w3.org/2001/XMLSchema#string",
+            },
+            isVar: 0,
+            language: "",
+            termType: "Literal",
+            value: "updated value",
+          },
+          predicate: {
+            classOrder: 5,
+            termType: "NamedNode",
+            value: "https://pod.test/vocab/predicate",
+          },
+          subject: {
+            classOrder: 5,
+            termType: "NamedNode",
+            value: "https://pod.test/resource#it",
+          },
+        },
+      ]);
+    });
+  });
+
   describe("fetch all", () => {
     it("fetches and parses turtle data", async () => {
       // given

@@ -121,6 +121,20 @@ export class Store {
   }
 
   /**
+   * Force re-fetches the RDF document of the given thing
+   * @param uri The URI of the thing whose document to refresh
+   */
+  async refreshDocument(uri: string) {
+    await this.fetcher.load(sym(uri), {
+      // explicitly omit credentials due to
+      // https://github.com/pod-os/PodOS/issues/17
+      credentials: "omit",
+      force: true,
+      clearPreviousData: true,
+    });
+  }
+
+  /**
    * Fetch all the given URIs in parallel and put the data to the internalStore
    * @param uris
    */
