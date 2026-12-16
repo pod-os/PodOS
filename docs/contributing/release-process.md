@@ -31,6 +31,16 @@ In the repository, versions use the `-next.0` suffix (e.g., `0.24.0-next.0`):
 - Follows npm semver prerelease convention
 - Automatically bumped after each release
 
+### Elements-Only Release (e.g. Patch Release)
+
+By default a release always publishes both packages. To release only
+`@pod-os/elements`, prepare a commit on `main` that pins `@pod-os/core` to
+its current released version (in `core/package.json` and the dependency in
+`elements/package.json`, lockfile included) and sets the target version in
+`elements/package.json`. The publish action skips core, because that version
+already exists on npm. After approval the pipeline bumps both packages to
+the next `-next.0` version as usual.
+
 ## How It Works
 
 ### Version Management
