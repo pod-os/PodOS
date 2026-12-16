@@ -1,7 +1,13 @@
 import { ResultAsync } from "neverthrow";
 import { Thing } from "../thing";
 import { Store } from "../Store";
-import { FileFetcher, NewFile } from "../files";
+import {
+  FileFetcher,
+  NewFile,
+  NewFolder,
+  NotCreated,
+  SolidFile,
+} from "../files";
 import { HttpProblem, NetworkProblem } from "../problems";
 import { LdpContainer } from "../ldp-container";
 import { createFileLinkOperation } from "./createFileLinkOperation";
@@ -17,6 +23,39 @@ export class FileGateway {
   constructor(store: Store, fileFetcher: FileFetcher) {
     this.store = store;
     this.fileFetcher = fileFetcher;
+  }
+
+  /**
+   * Fetch the contents of the given file
+   * @param {string} url - URL identifying the file
+   * @returns {Promise<SolidFile>} An object representing the fetched file
+   */
+  async fetchFile(url: string): Promise<SolidFile> {
+    return this.fileFetcher.fetchFile(url);
+  }
+
+  /**
+   * Updates the contents of a file (overrides old content with the given one)
+   * @param file - The file to update
+   * @param newContent - The content to put into the file, overriding all existing
+   * @returns {Promise<Response>} The HTTP response
+   */
+  async putFile(file: SolidFile, newContent: string): Promise<Response> {
+    return this.fileFetcher.putFile(file, newContent);
+  }
+
+  createNewFile(
+    container: LdpContainer,
+    name: string | File,
+  ): ResultAsync<NewFile, NotCreated> {
+    return this.fileFetcher.createNewFile(container, name);
+  }
+
+  createNewFolder(
+    container: LdpContainer,
+    name: string,
+  ): ResultAsync<NewFolder, NotCreated> {
+    return this.fileFetcher.createNewFolder(container, name);
   }
 
   /**

@@ -125,4 +125,4 @@ export interface NewFile {
   contentType: string;
 }
 
-type NotCreated = HttpProblem | NetworkProblem;
+export type NotCreated = HttpProblem | NetworkProblem;

@@ -123,10 +123,10 @@ export class PodOS {
 
   /**
    * Provides access to file operations such as fetching and updating files in the pod
-   * @returns {FileFetcher} An instance of FileFetcher that handles file operations
+   * @returns {FileGateway} An instance of FileGateway that handles file operations
    */
-  files(): FileFetcher {
-    return this.fileFetcher;
+  files(): FileGateway {
+    return this.fileGateway;
   }
 
   /**
