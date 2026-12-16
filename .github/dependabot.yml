@@ -22,6 +22,11 @@ updates:
       dev-dependencies:
         applies-to: version-updates
         dependency-type: "development"
+        # keep these out of the generic group, they have their own groups
+        exclude-patterns:
+          - "happy-dom"
+          - "@babel/*"
+          - "@stencil/*"
 
       # prod dependencies
       tiptap:
