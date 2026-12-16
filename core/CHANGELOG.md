@@ -6,6 +6,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.36.0
+
+### Changed
+
+- [`PodOS.files`](https://pod-os.org/reference/core/classes/podos/#files):
+  - Now returns an instance of [FileGateway](https://pod-os.org/reference/core/classes/filegateway/) instead of a plain [FileFetcher](https://pod-os.org/reference/core/classes/filefetcher/).
+  - Consumers are unaffected, since `FileGateway` provides the same interface as the `FileFetcher`.
+  - Yet be aware, that the `FileGateway` provides additional methods and the semantics of `putFile` are different (see below)
+- [`FileGateway`](https://pod-os.org/reference/core/classes/filegateway/)
+  - added all functions from [FileFetcher](https://pod-os.org/reference/core/classes/filefetcher/)
+  - [`putFile`](https://pod-os.org/reference/core/classes/filegateway/#putfile) in contrast to the [`FileFetcher.putFile`](https://pod-os.org/reference/core/classes/filefetcher/#putfile) triggers a refresh of the RDF data associated with the updated file. This makes sure the store is up to date with the new file contents and metadata.
+
+## 0.35.0
+
+- accidental release, no functional changes
+
 ## 0.34.0
 
 ### Breaking changes

@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.47.0
+
+### Fixed
+
+- [pos-tool-source-editor](https://pod-os.org/reference/elements/tools/pos-tool-source-editor/): After updating RDF sources, the new data will be shown in other tools, like the data tool
+- [pos-markdown-document](https://pod-os.org/reference/elements/components/pos-markdown-document/): After changing document contents, the updated metadata (e.g. last modified, file sizes) will show up in the data tool
+
 ## 0.46.0
 
 ### Added
