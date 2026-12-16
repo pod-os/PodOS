@@ -31,7 +31,7 @@
     "@codemirror/lang-markdown": "^6.5.3",
     "@codemirror/language": "^6.13.1",
     "@codemirror/state": "^6.7.6",
-    "@codemirror/view": "^6.44.2",
+    "@codemirror/view": "^6.44.3",
     "@pod-os/core": "0.36.0-next.0",
     "@shoelace-style/shoelace": "^2.20.1",
     "@stencil/core": "^4.45.6",
