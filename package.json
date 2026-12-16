@@ -41,7 +41,7 @@
   "homepage": "https://github.com/pod-os/PodOS#readme",
   "devDependencies": {
     "@wallabyjs/cli": "^1.0.29",
-    "happy-dom": "20.13.0",
+    "happy-dom": "20.14.6",
     "vite": "^8.3.4",
     "vitest": "^5.1.2",
     "husky": "^9.1.7",
