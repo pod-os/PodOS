@@ -14,7 +14,9 @@
     "dev:elements": "npm start --workspace elements",
     "dev:contacts": "npm start --workspace contacts",
     "dev:server": "npm start --workspace dev-solid-server",
-    "prepare": "husky"
+    "prepare": "husky",
+    "wallaby": "wallaby-cli",
+    "vitest": "vitest"
   },
   "repository": {
     "type": "git",
@@ -24,6 +26,9 @@
     "Solid",
     "PodOS"
   ],
+  "overrides": {
+    "@opentelemetry/api": "1.8.0"
+  },
   "author": {
     "name": "Angelo Veltens",
     "email": "angelo.veltens@online.de",
@@ -36,6 +41,9 @@
   "homepage": "https://github.com/pod-os/PodOS#readme",
   "devDependencies": {
     "@wallabyjs/cli": "^1.0.29",
+    "happy-dom": "20.13.0",
+    "vite": "^8.3.4",
+    "vitest": "^5.1.2",
     "husky": "^9.1.7",
     "prettier": "^3.10.2"
   },

@@ -1,8 +1,14 @@
 import { defineVitestConfig } from '@stencil/vitest/config';
 import { stencilVitestPlugin } from '@stencil/vitest/plugin';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineVitestConfig({
-  stencilConfig: './stencil.config.ts',
+  // fixed root: the stencil config must be found, even if vitest is invoked from the repo root
+  root: here,
+  stencilConfig: path.join(here, 'stencil.config.ts'),
   test: {
     projects: [
       {

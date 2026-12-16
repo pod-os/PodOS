@@ -12,5 +12,6 @@
     "strict": true,
     "skipLibCheck": true,
     "erasableSyntaxOnly": true
-  }
+  },
+  "exclude": ["vitest.config.ts"]
 }
