@@ -481,6 +481,110 @@ describe("Store", () => {
         },
       ]);
     });
+
+    it("re-fetches the metadata document of a non-rdf resource", async () => {
+      // given a non-rdf document and the respective meta file has been fetched
+      const mockSession = {
+        authenticatedFetch: vi.fn(),
+      } as unknown as PodOsSession;
+
+      vi.when(mockSession.authenticatedFetch)
+        .calledWith("https://pod.test/report.pdf", expect.anything())
+        .thenResolve({
+          ok: true,
+          status: 200,
+          statusText: "OK",
+          headers: new Headers({
+            "Content-Type": "application/pdf",
+            Link: '<https://pod.test/report.pdf.meta>; rel="describedby"',
+          }),
+        } as Response);
+
+      vi.when(mockSession.authenticatedFetch)
+        .calledWith("https://pod.test/report.pdf.meta", expect.anything())
+        .thenResolve({
+          ok: true,
+          status: 200,
+          statusText: "OK",
+          headers: new Headers({
+            "Content-Type": "text/turtle",
+          }),
+          text: () =>
+            Promise.resolve(
+              '<https://pod.test/report.pdf> <http://purl.org/dc/terms/title> "Annual Report" .',
+            ),
+        } as Response);
+
+      const internalStore = graph();
+      const store = new Store(mockSession, undefined, undefined, internalStore);
+
+      await store.fetch("https://pod.test/report.pdf");
+
+      // and the next time the meta document is fetched, it returns updated data
+      vi.when(mockSession.authenticatedFetch)
+        .calledWith("https://pod.test/report.pdf.meta", expect.anything())
+        .thenResolve({
+          ok: true,
+          status: 200,
+          statusText: "OK",
+          headers: new Headers({
+            "Content-Type": "text/turtle",
+          }),
+          text: () =>
+            Promise.resolve(
+              '<https://pod.test/report.pdf> <http://purl.org/dc/terms/title> "Updated Report" .',
+            ),
+        } as Response);
+
+      // when the document is refreshed
+      await store.refreshDocument("https://pod.test/report.pdf");
+      // then the document is re-fetched
+      expect(mockSession.authenticatedFetch).toHaveBeenCalledTimes(3);
+      // and the store contains updated data only
+      expect(
+        internalStore.holds(
+          sym("https://pod.test/report.pdf"),
+          sym("http://purl.org/dc/terms/title"),
+          lit("Annual Report"),
+        ),
+      ).toBe(false);
+      expect(
+        internalStore.holds(
+          sym("https://pod.test/report.pdf"),
+          sym("http://purl.org/dc/terms/title"),
+          lit("Updated Report"),
+        ),
+      ).toBe(true);
+    });
+
+    it("re-fetches nothing for non-rdf documents without linked metadata", async () => {
+      // given a non-rdf document without meta has been fetched
+      const mockSession = {
+        authenticatedFetch: vi.fn(),
+      } as unknown as PodOsSession;
+
+      vi.when(mockSession.authenticatedFetch)
+        .calledWith("https://pod.test/report.pdf", expect.anything())
+        .thenResolve({
+          ok: true,
+          status: 200,
+          statusText: "OK",
+          headers: new Headers({
+            "Content-Type": "application/pdf",
+          }),
+        } as Response);
+
+      const internalStore = graph();
+      const store = new Store(mockSession, undefined, undefined, internalStore);
+
+      await store.fetch("https://pod.test/report.pdf");
+      (mockSession.authenticatedFetch as Mock).mockReset();
+
+      // when the document is refreshed
+      await store.refreshDocument("https://pod.test/report.pdf");
+      // then no additional fetch occurs
+      expect(mockSession.authenticatedFetch).not.toHaveBeenCalled();
+    });
   });
 
   describe("fetch all", () => {

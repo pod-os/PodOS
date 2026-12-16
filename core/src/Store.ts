@@ -125,7 +125,9 @@ export class Store {
    * @param uri The URI of the thing whose document to refresh
    */
   async refreshDocument(uri: string) {
-    await this.fetcher.load(sym(uri), {
+    const rdfDocument = this.get(uri).rdfDocument();
+    if (!rdfDocument) return;
+    await this.fetcher.load(sym(rdfDocument), {
       // explicitly omit credentials due to
       // https://github.com/pod-os/PodOS/issues/17
       credentials: "omit",
