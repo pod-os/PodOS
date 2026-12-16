@@ -60,14 +60,14 @@
     "stencil-router-v2": "^0.6.0"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.2",
+    "@playwright/test": "^1.66.0",
     "@solid/community-server": "^7.3.1",
     "@stencil/playwright": "^0.6.1",
     "@stencil/vitest": "^1.16.2",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^6.9.1",
     "@vitest/coverage-v8": "^5.1.0",
-    "fake-indexeddb": "^6.2.8",
+    "fake-indexeddb": "^6.2.9",
     "happy-dom": "20.13.0",
     "msw": "^2.15.0",
     "prettier": "^3.10.2",
