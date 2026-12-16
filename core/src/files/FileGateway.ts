@@ -41,7 +41,9 @@ export class FileGateway {
    * @returns {Promise<Response>} The HTTP response
    */
   async putFile(file: SolidFile, newContent: string): Promise<Response> {
-    return this.fileFetcher.putFile(file, newContent);
+    const response = this.fileFetcher.putFile(file, newContent);
+    void this.store.refreshDocument(file.url);
+    return response;
   }
 
   createNewFile(

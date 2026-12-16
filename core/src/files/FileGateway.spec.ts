@@ -4,8 +4,9 @@ import { FileGateway } from "./FileGateway";
 import { Store } from "../Store";
 import { FileFetcher } from "../files/FileFetcher";
 import { Thing } from "../thing";
+import { SolidFile } from "./SolidFile";
 
-describe("PictureGateway", () => {
+describe("FileGateway", () => {
   let gateway: FileGateway;
   let fileFetcher: Mocked<FileFetcher>;
   let thing: Thing;
@@ -177,6 +178,23 @@ describe("PictureGateway", () => {
     });
   });
 
+  describe("put file", () => {
+    const file: SolidFile = {
+      url: "https://file.test",
+      blob: () => null,
+    };
+
+    it("puts a file using the fetcher", () => {
+      gateway.putFile(file, "new content");
+      expect(fileFetcher.putFile).toHaveBeenCalledWith(file, "new content");
+    });
+
+    it("refreshes the document data", () => {
+      gateway.putFile(file, "new content");
+      expect(mockStore.refreshDocument).toHaveBeenCalledWith(file.url);
+    });
+  });
+
   function createPictureFile(filename: string, content: string = "data"): File {
     return new File([content], filename, {
       type: "image/jpeg",
@@ -185,6 +203,7 @@ describe("PictureGateway", () => {
 
   function createMockFileFetcher(): Mocked<FileFetcher> {
     return {
+      putFile: vi.fn(),
       createNewFile: vi.fn().mockReturnValue(
         ok({
           url: "https://pod.test/things/picture.png",
@@ -205,6 +224,7 @@ describe("PictureGateway", () => {
       },
       get: vi.fn((uri: string) => new Thing(uri, {} as unknown as Store, true)),
       executeUpdate: vi.fn().mockResolvedValue(undefined),
+      refreshDocument: vi.fn(),
     } as unknown as Store;
   }
 });
