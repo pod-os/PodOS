@@ -1,0 +1,63 @@
+import { BinaryFile, BrokenFile as BrokenFileData } from '@pod-os/core';
+import { describe, expect, h, it, render } from '@stencil/vitest';
+import { Mock, vi } from 'vitest';
+
+import { mockOsProvider, mockPodOS } from '../../test/mockPodOS.vitest';
+import { BrokenFile } from '../broken-file/BrokenFile';
+
+import './pos-html-fragment';
+
+vi.mock('../broken-file/BrokenFile');
+
+describe('pos-html-fragment', () => {
+  it('renders the fragment fetched from src', async () => {
+    const os = mockPodOS();
+    mockOsProvider(os);
+    vi.when(os.files().fetchFile)
+      .calledWith('https://pod.test/tools/recipe.html')
+      .thenResolve({
+        blob: () => new Blob(['<h1>Pasta</h1>'], { type: 'text/html' }),
+      } as BinaryFile);
+
+    const page = await render(<pos-html-fragment src="https://pod.test/tools/recipe.html"></pos-html-fragment>);
+    await page.waitForChanges();
+
+    expect(os.files().fetchFile).toHaveBeenCalledWith('https://pod.test/tools/recipe.html');
+    expect(page.root.innerHTML).toEqualHtml('<h1>Pasta</h1>');
+  });
+
+  it('shows a progress bar while the fragment is loading', async () => {
+    const os = mockPodOS();
+    mockOsProvider(os);
+    vi.when(os.files().fetchFile)
+      .calledWith('https://pod.test/tools/recipe.html')
+      .thenReturn(new Promise(() => null));
+
+    const page = await render(<pos-html-fragment src="https://pod.test/tools/recipe.html"></pos-html-fragment>);
+    await page.waitForChanges();
+
+    expect(page.root.querySelector('sl-progress-bar')).not.toBeNull();
+  });
+
+  it('renders a broken file when the fragment cannot be fetched', async () => {
+    const os = mockPodOS();
+    mockOsProvider(os);
+    const brokenFile = {
+      url: 'https://pod.test/tools/missing.html',
+      status: { code: 404, text: 'Not Found' },
+      blob: () => null,
+    } as unknown as BrokenFileData;
+    vi.when(os.files().fetchFile)
+      .calledWith('https://pod.test/tools/missing.html')
+      .thenResolve(brokenFile as unknown as BinaryFile);
+    (BrokenFile as Mock).mockReturnValue(<div class="error">404 - Not Found</div>);
+
+    const page = await render(<pos-html-fragment src="https://pod.test/tools/missing.html"></pos-html-fragment>);
+    await page.waitForChanges();
+
+    const error = page.root.querySelector('.error');
+
+    expect(error).not.toBeNull();
+    expect(error).toHaveTextContent('404 - Not Found');
+  });
+});
