@@ -40,7 +40,7 @@
   "author": "Angelo Veltens",
   "license": "MIT",
   "devDependencies": {
-    "@babel/preset-env": "^7.29.17",
+    "@babel/preset-env": "^7.29.20",
     "@babel/preset-typescript": "^7.29.17",
     "@eslint/js": "^10.0.0",
     "@types/jest": "^30.0.0",
