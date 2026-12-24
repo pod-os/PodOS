@@ -1,4 +1,4 @@
-import { ok } from 'neverthrow';
+import { err, ok } from 'neverthrow';
 import { describe, expect, it } from 'vitest';
 
 import { sanitizeHtmlFragment } from './sanitizeHtmlFragment';
@@ -14,5 +14,18 @@ describe('sanitizeHtmlFragment', () => {
     const html = '<h1><pos-label></pos-label></h1>';
 
     expect(sanitizeHtmlFragment(html)).toEqual(ok(html));
+  });
+
+  it('rejects unknown custom elements instead of silently dropping them', () => {
+    const result = sanitizeHtmlFragment('<h1><pos-unknown>B</pos-unknown></h1>');
+
+    expect(result).toEqual(
+      err({
+        type: 'unsafe-html',
+        title: 'Unsafe HTML fragment',
+        detail: 'Unsupported custom elements: pos-unknown',
+        violations: ['pos-unknown'],
+      }),
+    );
   });
 });

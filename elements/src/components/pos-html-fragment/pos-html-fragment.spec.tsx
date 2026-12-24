@@ -60,4 +60,22 @@ describe('pos-html-fragment', () => {
     expect(error).not.toBeNull();
     expect(error).toHaveTextContent('404 - Not Found');
   });
+
+  it('shows a refusal when the fragment contains an unsupported custom element', async () => {
+    const os = mockPodOS();
+    mockOsProvider(os);
+    vi.when(os.files().fetchFile)
+      .calledWith('https://pod.test/tools/unsafe.html')
+      .thenResolve({
+        blob: () => new Blob(['<h1><pos-unknown>B</pos-unknown></h1>'], { type: 'text/html' }),
+      } as BinaryFile);
+
+    const page = await render(<pos-html-fragment src="https://pod.test/tools/unsafe.html"></pos-html-fragment>);
+    await page.waitForChanges();
+
+    const error = page.root.querySelector('.error');
+
+    expect(error).not.toBeNull();
+    expect(error).toHaveTextContent('Unsupported custom elements: pos-unknown');
+  });
 });

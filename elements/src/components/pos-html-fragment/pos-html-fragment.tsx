@@ -3,7 +3,7 @@ import { Component, Event, h, Host, Prop, State, Watch } from '@stencil/core';
 
 import { BrokenFile } from '../broken-file/BrokenFile';
 import { PodOsAware, PodOsEventEmitter, subscribePodOs } from '../events/PodOsAware';
-import { sanitizeHtmlFragment } from './sanitizeHtmlFragment';
+import { UnsafeHtmlFragmentProblem, sanitizeHtmlFragment } from './sanitizeHtmlFragment';
 
 import '@shoelace-style/shoelace/dist/components/progress-bar/progress-bar.js';
 
@@ -19,6 +19,8 @@ export class PosHtmlFragment implements PodOsAware {
   @State() private html?: string;
 
   @State() private brokenFile?: BrokenFileData;
+
+  @State() private unsafeFragment?: UnsafeHtmlFragmentProblem;
 
   @State() private loading: boolean = true;
 
@@ -45,6 +47,8 @@ export class PosHtmlFragment implements PodOsAware {
         const result = sanitizeHtmlFragment(await blob.text());
         if (result.isOk()) {
           this.html = result.value;
+        } else {
+          this.unsafeFragment = result.error;
         }
       } else {
         this.brokenFile = file as BrokenFileData;
@@ -61,6 +65,19 @@ export class PosHtmlFragment implements PodOsAware {
 
     if (this.brokenFile) {
       return <BrokenFile file={this.brokenFile} />;
+    }
+
+    if (this.unsafeFragment) {
+      return (
+        <details class="error">
+          <summary title="Click to expand">⚠ Sorry, something went wrong</summary>
+          <p>{this.unsafeFragment.title}</p>
+          <p>{this.unsafeFragment.detail}</p>
+          <p>
+            You can try to open the fragment outside PodOS: <a href={this.src}>{this.src}</a>
+          </p>
+        </details>
+      );
     }
 
     return <Host innerHTML={this.html}></Host>;
