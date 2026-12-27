@@ -17,15 +17,15 @@
   "license": "MIT",
   "devDependencies": {
     "esbuild": "^0.28.2",
-    "rimraf": "^6.1.5",
+    "rimraf": "^6.1.6",
     "@babel/preset-env": "^7.29.17",
     "@babel/preset-typescript": "^7.29.17",
     "@types/jest": "^29.5.14",
     "@types/jest-when": "^3.5.5",
     "eslint": "^9.39.5",
-    "prettier": "^3.10.2",
+    "prettier": "^3.10.3",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.75.0"
+    "typescript-eslint": "^8.77.0"
   },
   "repository": {
     "type": "git",
