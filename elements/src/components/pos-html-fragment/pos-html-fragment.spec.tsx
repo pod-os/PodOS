@@ -78,4 +78,26 @@ describe('pos-html-fragment', () => {
     expect(error).not.toBeNull();
     expect(error).toHaveTextContent('Unsupported custom elements: pos-unknown');
   });
+
+  it('re-fetches the fragment when fetch() is called', async () => {
+    const os = mockPodOS();
+    mockOsProvider(os);
+    const fetched = vi.when(os.files().fetchFile).calledWith('https://pod.test/tools/recipe.html');
+    fetched.thenResolve({
+      blob: () => new Blob(['<h1>Pasta</h1>'], { type: 'text/html' }),
+    } as BinaryFile);
+
+    const page = await render(<pos-html-fragment src="https://pod.test/tools/recipe.html"></pos-html-fragment>);
+    await page.waitForChanges();
+
+    fetched.thenResolve({
+      blob: () => new Blob(['<h1>Risotto</h1>'], { type: 'text/html' }),
+    } as BinaryFile);
+
+    await page.root.fetch();
+    await page.waitForChanges();
+
+    expect(os.files().fetchFile).toHaveBeenCalledTimes(2);
+    expect(page.root.innerHTML).toEqualHtml('<h1>Risotto</h1>');
+  });
 });

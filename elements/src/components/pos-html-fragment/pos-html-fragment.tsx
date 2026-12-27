@@ -1,5 +1,5 @@
 import { BrokenFile as BrokenFileData, PodOS } from '@pod-os/core';
-import { Component, Event, h, Host, Prop, State, Watch } from '@stencil/core';
+import { Component, Event, h, Host, Method, Prop, State, Watch } from '@stencil/core';
 
 import { BrokenFile } from '../broken-file/BrokenFile';
 import { PodOsAware, PodOsEventEmitter, subscribePodOs } from '../events/PodOsAware';
@@ -56,6 +56,11 @@ export class PosHtmlFragment implements PodOsAware {
     } finally {
       this.loading = false;
     }
+  }
+
+  @Method()
+  async fetch() {
+    await this.load();
   }
 
   render() {
