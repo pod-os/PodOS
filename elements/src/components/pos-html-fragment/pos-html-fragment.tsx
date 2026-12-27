@@ -12,7 +12,8 @@ type State =
   | { kind: 'loading' }
   | { kind: 'ready'; html: string }
   | { kind: 'broken'; file: BrokenFileData }
-  | { kind: 'refused'; problem: UnsafeHtmlFragmentProblem };
+  | { kind: 'refused'; problem: UnsafeHtmlFragmentProblem }
+  | { kind: 'error'; error: Error };
 
 @Component({
   tag: 'pos-html-fragment',
@@ -43,15 +44,19 @@ export class PosHtmlFragment implements PodOsAware {
 
     this.state = { kind: 'loading' };
 
-    const file = await this.os.files().fetchFile(this.src);
-    const blob = file.blob();
-    if (!blob) {
-      this.state = { kind: 'broken', file: file as BrokenFileData };
-      return;
-    }
+    try {
+      const file = await this.os.files().fetchFile(this.src);
+      const blob = file.blob();
+      if (!blob) {
+        this.state = { kind: 'broken', file: file as BrokenFileData };
+        return;
+      }
 
-    const result = sanitizeHtmlFragment(await blob.text());
-    this.state = result.isOk() ? { kind: 'ready', html: result.value } : { kind: 'refused', problem: result.error };
+      const result = sanitizeHtmlFragment(await blob.text());
+      this.state = result.isOk() ? { kind: 'ready', html: result.value } : { kind: 'refused', problem: result.error };
+    } catch (err) {
+      this.state = { kind: 'error', error: err as Error };
+    }
   }
 
   @Method()
@@ -73,6 +78,17 @@ export class PosHtmlFragment implements PodOsAware {
             <summary title="Click to expand">⚠ Sorry, something went wrong</summary>
             <p>{this.state.problem.title}</p>
             <p>{this.state.problem.detail}</p>
+            <p>
+              You can try to open the fragment outside PodOS: <a href={this.src}>{this.src}</a>
+            </p>
+          </details>
+        );
+
+      case 'error':
+        return (
+          <details class="error">
+            <summary title="Click to expand">⚠ Sorry, something went wrong</summary>
+            <p>{this.state.error.message}</p>
             <p>
               You can try to open the fragment outside PodOS: <a href={this.src}>{this.src}</a>
             </p>

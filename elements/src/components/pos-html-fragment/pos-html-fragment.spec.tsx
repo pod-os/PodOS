@@ -148,4 +148,20 @@ describe('pos-html-fragment', () => {
     expect(os.files().fetchFile).toHaveBeenCalledTimes(2);
     expect(page.root.innerHTML).toEqualHtml('<h1>Risotto</h1>');
   });
+
+  it('shows an error when fetching the fragment fails', async () => {
+    const os = mockPodOS();
+    mockOsProvider(os);
+    vi.when(os.files().fetchFile)
+      .calledWith('https://pod.test/tools/recipe.html')
+      .thenReject(new Error('network error'));
+
+    const page = await render(<pos-html-fragment src="https://pod.test/tools/recipe.html"></pos-html-fragment>);
+    await page.waitForChanges();
+
+    const error = page.root.querySelector('details.error');
+
+    expect(error).not.toBeNull();
+    expect(error).toHaveTextContent('network error');
+  });
 });
