@@ -1,7 +1,8 @@
 import { BinaryFile, BrokenFile as BrokenFileData } from '@pod-os/core';
-import { describe, expect, h, it, render } from '@stencil/vitest';
+import { beforeEach, describe, expect, h, it, render } from '@stencil/vitest';
 import { Mock, vi } from 'vitest';
 
+import session from '../../store/session';
 import { mockOsProvider, mockPodOS } from '../../test/mockPodOS.vitest';
 import { BrokenFile } from '../broken-file/BrokenFile';
 
@@ -10,6 +11,10 @@ import './pos-html-fragment';
 vi.mock('../broken-file/BrokenFile');
 
 describe('pos-html-fragment', () => {
+  beforeEach(() => {
+    session.dispose();
+  });
+
   it('renders the fragment fetched from src', async () => {
     const os = mockPodOS();
     mockOsProvider(os);
@@ -95,6 +100,49 @@ describe('pos-html-fragment', () => {
     } as BinaryFile);
 
     await page.root.fetch();
+    await page.waitForChanges();
+
+    expect(os.files().fetchFile).toHaveBeenCalledTimes(2);
+    expect(page.root.innerHTML).toEqualHtml('<h1>Risotto</h1>');
+  });
+
+  it('re-fetches the fragment when the user logs in', async () => {
+    const os = mockPodOS();
+    mockOsProvider(os);
+    const fetched = vi.when(os.files().fetchFile).calledWith('https://pod.test/tools/recipe.html');
+    fetched.thenResolve({
+      blob: () => new Blob(['<h1>Pasta</h1>'], { type: 'text/html' }),
+    } as BinaryFile);
+
+    const page = await render(<pos-html-fragment src="https://pod.test/tools/recipe.html"></pos-html-fragment>);
+    await page.waitForChanges();
+
+    fetched.thenResolve({
+      blob: () => new Blob(['<h1>Risotto</h1>'], { type: 'text/html' }),
+    } as BinaryFile);
+    session.state.isLoggedIn = true;
+    await page.waitForChanges();
+
+    expect(os.files().fetchFile).toHaveBeenCalledTimes(2);
+    expect(page.root.innerHTML).toEqualHtml('<h1>Risotto</h1>');
+  });
+
+  it('re-fetches the fragment when the user logs out', async () => {
+    session.state.isLoggedIn = true;
+    const os = mockPodOS();
+    mockOsProvider(os);
+    const fetched = vi.when(os.files().fetchFile).calledWith('https://pod.test/tools/recipe.html');
+    fetched.thenResolve({
+      blob: () => new Blob(['<h1>Pasta</h1>'], { type: 'text/html' }),
+    } as BinaryFile);
+
+    const page = await render(<pos-html-fragment src="https://pod.test/tools/recipe.html"></pos-html-fragment>);
+    await page.waitForChanges();
+
+    fetched.thenResolve({
+      blob: () => new Blob(['<h1>Risotto</h1>'], { type: 'text/html' }),
+    } as BinaryFile);
+    session.state.isLoggedIn = false;
     await page.waitForChanges();
 
     expect(os.files().fetchFile).toHaveBeenCalledTimes(2);

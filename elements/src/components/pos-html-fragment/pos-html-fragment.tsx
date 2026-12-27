@@ -3,6 +3,7 @@ import { Component, Event, h, Host, Method, Prop, State, Watch } from '@stencil/
 
 import { BrokenFile } from '../broken-file/BrokenFile';
 import { PodOsAware, PodOsEventEmitter, subscribePodOs } from '../events/PodOsAware';
+import session from '../../store/session';
 import { UnsafeHtmlFragmentProblem, sanitizeHtmlFragment } from './sanitizeHtmlFragment';
 
 import '@shoelace-style/shoelace/dist/components/progress-bar/progress-bar.js';
@@ -27,6 +28,7 @@ export class PosHtmlFragment implements PodOsAware {
   @Event({ eventName: 'pod-os:init' }) subscribePodOs: PodOsEventEmitter;
 
   componentWillLoad() {
+    session.onChange('isLoggedIn', () => this.fetch());
     subscribePodOs(this);
   }
 
