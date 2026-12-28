@@ -184,4 +184,34 @@ describe('pos-html-fragment', () => {
     });
     expect(page.root.innerHTML).toEqualHtml('<h1>Pasta</h1>');
   });
+
+  it('re-fetches the fragment when the integrity hash changes', async () => {
+    const os = mockPodOS();
+    mockOsProvider(os);
+    vi.when(os.files().fetchFile)
+      .calledWith('https://pod.test/tools/recipe.html', { integrity: 'sha384-old' })
+      .thenResolve({
+        blob: () => new Blob(['<h1>Pasta</h1>'], { type: 'text/html' }),
+      } as BinaryFile);
+
+    const page = await render(
+      <pos-html-fragment src="https://pod.test/tools/recipe.html" integrity="sha384-old"></pos-html-fragment>,
+    );
+    await page.waitForChanges();
+    expect(page.root.innerHTML).toEqualHtml('<h1>Pasta</h1>');
+
+    vi.when(os.files().fetchFile)
+      .calledWith('https://pod.test/tools/recipe.html', { integrity: 'sha384-new' })
+      .thenResolve({
+        blob: () => new Blob(['<h1>Risotto</h1>'], { type: 'text/html' }),
+      } as BinaryFile);
+
+    page.root.integrity = 'sha384-new';
+    await page.waitForChanges();
+
+    expect(os.files().fetchFile).toHaveBeenLastCalledWith('https://pod.test/tools/recipe.html', {
+      integrity: 'sha384-new',
+    });
+    expect(page.root.innerHTML).toEqualHtml('<h1>Risotto</h1>');
+  });
 });

@@ -44,6 +44,7 @@ export class PosHtmlFragment implements PodOsAware {
 
   @Watch('os')
   @Watch('src')
+  @Watch('integrity')
   async load() {
     if (!this.os || !this.src) return;
 
