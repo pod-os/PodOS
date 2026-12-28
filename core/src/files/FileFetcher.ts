@@ -27,10 +27,11 @@ export class FileFetcher {
   /**
    * Fetch the contents of the given file
    * @param {string} url - URL identifying the file
+   * @param {RequestInit} init - options passed to the fetch request
    * @returns {Promise<SolidFile>} An object representing the fetched file
    */
-  async fetchFile(url: string): Promise<SolidFile> {
-    const response = await this.session.authenticatedFetch(url);
+  async fetchFile(url: string, init?: RequestInit): Promise<SolidFile> {
+    const response = await this.session.authenticatedFetch(url, init);
     if (response.ok) {
       const blob = await response.blob();
       return new BinaryFile(url, blob);
