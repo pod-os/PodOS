@@ -22,6 +22,11 @@ type State =
 export class PosHtmlFragment implements PodOsAware {
   @Prop() src: string;
 
+  /**
+   * Subresource Integrity metadata (e.g. `sha384-…`) the fetched fragment must match.
+   */
+  @Prop() integrity?: string;
+
   @State() os: PodOS;
 
   @State() private state: State = { kind: 'loading' };
@@ -45,7 +50,9 @@ export class PosHtmlFragment implements PodOsAware {
     this.state = { kind: 'loading' };
 
     try {
-      const file = await this.os.files().fetchFile(this.src);
+      const file = this.integrity
+        ? await this.os.files().fetchFile(this.src, { integrity: this.integrity })
+        : await this.os.files().fetchFile(this.src);
       const blob = file.blob();
       if (!blob) {
         this.state = { kind: 'broken', file: file as BrokenFileData };

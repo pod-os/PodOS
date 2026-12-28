@@ -164,4 +164,24 @@ describe('pos-html-fragment', () => {
     expect(error).not.toBeNull();
     expect(error).toHaveTextContent('network error');
   });
+
+  it('passes the integrity hash when fetching the fragment', async () => {
+    const os = mockPodOS();
+    mockOsProvider(os);
+    vi.when(os.files().fetchFile)
+      .calledWith('https://pod.test/tools/recipe.html', { integrity: 'sha384-abc' })
+      .thenResolve({
+        blob: () => new Blob(['<h1>Pasta</h1>'], { type: 'text/html' }),
+      } as BinaryFile);
+
+    const page = await render(
+      <pos-html-fragment src="https://pod.test/tools/recipe.html" integrity="sha384-abc"></pos-html-fragment>,
+    );
+    await page.waitForChanges();
+
+    expect(os.files().fetchFile).toHaveBeenCalledWith('https://pod.test/tools/recipe.html', {
+      integrity: 'sha384-abc',
+    });
+    expect(page.root.innerHTML).toEqualHtml('<h1>Pasta</h1>');
+  });
 });
