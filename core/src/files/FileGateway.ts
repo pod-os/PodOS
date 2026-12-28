@@ -28,10 +28,11 @@ export class FileGateway {
   /**
    * Fetch the contents of the given file
    * @param {string} url - URL identifying the file
+   * @param {RequestInit} init - options passed to the fetch request
    * @returns {Promise<SolidFile>} An object representing the fetched file
    */
-  async fetchFile(url: string): Promise<SolidFile> {
-    return this.fileFetcher.fetchFile(url);
+  async fetchFile(url: string, init?: RequestInit): Promise<SolidFile> {
+    return this.fileFetcher.fetchFile(url, init);
   }
 
   /**

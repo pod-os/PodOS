@@ -178,6 +178,16 @@ describe("FileGateway", () => {
     });
   });
 
+  describe("fetch file", () => {
+    it("passes request options to the file fetcher", async () => {
+      await gateway.fetchFile("https://file.test", { integrity: "sha384-abc" });
+
+      expect(fileFetcher.fetchFile).toHaveBeenCalledWith("https://file.test", {
+        integrity: "sha384-abc",
+      });
+    });
+  });
+
   describe("put file", () => {
     const file: SolidFile = {
       url: "https://file.test",
@@ -203,6 +213,7 @@ describe("FileGateway", () => {
 
   function createMockFileFetcher(): Mocked<FileFetcher> {
     return {
+      fetchFile: vi.fn(),
       putFile: vi.fn(),
       createNewFile: vi.fn().mockReturnValue(
         ok({
