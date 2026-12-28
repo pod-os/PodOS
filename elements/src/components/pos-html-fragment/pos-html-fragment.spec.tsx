@@ -92,7 +92,9 @@ describe('pos-html-fragment', () => {
       blob: () => new Blob(['<h1>Pasta</h1>'], { type: 'text/html' }),
     } as BinaryFile);
 
-    const page = await render(<pos-html-fragment src="https://pod.test/tools/recipe.html"></pos-html-fragment>);
+    const page = await render<HTMLPosHtmlFragmentElement>(
+      <pos-html-fragment src="https://pod.test/tools/recipe.html"></pos-html-fragment>,
+    );
     await page.waitForChanges();
 
     fetched.thenResolve({
@@ -194,7 +196,7 @@ describe('pos-html-fragment', () => {
         blob: () => new Blob(['<h1>Pasta</h1>'], { type: 'text/html' }),
       } as BinaryFile);
 
-    const page = await render(
+    const page = await render<HTMLPosHtmlFragmentElement>(
       <pos-html-fragment src="https://pod.test/tools/recipe.html" integrity="sha384-old"></pos-html-fragment>,
     );
     await page.waitForChanges();
