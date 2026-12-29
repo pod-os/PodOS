@@ -15,11 +15,19 @@ type State =
   | { kind: 'refused'; problem: UnsafeHtmlFragmentProblem }
   | { kind: 'error'; error: Error };
 
+/**
+ * Fetches the raw bytes of an HTML fragment with the authenticated session,
+ * verifies their integrity if a hash is given, sanitizes the HTML and renders
+ * it inside the page.
+ */
 @Component({
   tag: 'pos-html-fragment',
   shadow: false,
 })
 export class PosHtmlFragment implements PodOsAware {
+  /**
+   * URL of the HTML fragment to render.
+   */
   @Prop() src: string;
 
   /**
@@ -67,6 +75,9 @@ export class PosHtmlFragment implements PodOsAware {
     }
   }
 
+  /**
+   * Re-fetches the fragment from `src`.
+   */
   @Method()
   async fetch() {
     await this.load();

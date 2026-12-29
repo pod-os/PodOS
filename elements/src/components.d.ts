@@ -177,12 +177,23 @@ export namespace Components {
     }
     interface PosGettingStarted {
     }
+    /**
+     * Fetches the raw bytes of an HTML fragment with the authenticated session,
+     * verifies their integrity if a hash is given, sanitizes the HTML and renders
+     * it inside the page.
+     */
     interface PosHtmlFragment {
+        /**
+          * Re-fetches the fragment from `src`.
+         */
         "fetch": () => Promise<void>;
         /**
           * Subresource Integrity metadata (e.g. `sha384-…`) the fetched fragment must match.
          */
         "integrity"?: string;
+        /**
+          * URL of the HTML fragment to render.
+         */
         "src": string;
     }
     /**
@@ -933,6 +944,11 @@ declare global {
     interface HTMLPosHtmlFragmentElementEventMap {
         "pod-os:init": any;
     }
+    /**
+     * Fetches the raw bytes of an HTML fragment with the authenticated session,
+     * verifies their integrity if a hash is given, sanitizes the HTML and renders
+     * it inside the page.
+     */
     interface HTMLPosHtmlFragmentElement extends Components.PosHtmlFragment, HTMLStencilElement {
         addEventListener<K extends keyof HTMLPosHtmlFragmentElementEventMap>(type: K, listener: (this: HTMLPosHtmlFragmentElement, ev: PosHtmlFragmentCustomEvent<HTMLPosHtmlFragmentElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
         addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
@@ -1779,12 +1795,20 @@ declare namespace LocalJSX {
     interface PosGettingStarted {
         "onPod-os:login"?: (event: PosGettingStartedCustomEvent<void>) => void;
     }
+    /**
+     * Fetches the raw bytes of an HTML fragment with the authenticated session,
+     * verifies their integrity if a hash is given, sanitizes the HTML and renders
+     * it inside the page.
+     */
     interface PosHtmlFragment {
         /**
           * Subresource Integrity metadata (e.g. `sha384-…`) the fetched fragment must match.
          */
         "integrity"?: string;
         "onPod-os:init"?: (event: PosHtmlFragmentCustomEvent<any>) => void;
+        /**
+          * URL of the HTML fragment to render.
+         */
         "src"?: string;
     }
     /**
@@ -2337,6 +2361,11 @@ declare module "@stencil/core" {
             "pos-error-toast": LocalJSX.IntrinsicElements["pos-error-toast"] & JSXBase.HTMLAttributes<HTMLPosErrorToastElement>;
             "pos-example-resources": LocalJSX.IntrinsicElements["pos-example-resources"] & JSXBase.HTMLAttributes<HTMLPosExampleResourcesElement>;
             "pos-getting-started": LocalJSX.IntrinsicElements["pos-getting-started"] & JSXBase.HTMLAttributes<HTMLPosGettingStartedElement>;
+            /**
+             * Fetches the raw bytes of an HTML fragment with the authenticated session,
+             * verifies their integrity if a hash is given, sanitizes the HTML and renders
+             * it inside the page.
+             */
             "pos-html-fragment": LocalJSX.IntrinsicElements["pos-html-fragment"] & JSXBase.HTMLAttributes<HTMLPosHtmlFragmentElement>;
             /**
              * Tries fetch an image with the solid authentication, and can visualize http errors like 403 or 404 if this fails.
