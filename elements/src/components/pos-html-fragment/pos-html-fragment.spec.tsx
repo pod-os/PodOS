@@ -10,16 +10,18 @@ import './pos-html-fragment';
 
 vi.mock('../broken-file/BrokenFile');
 
+const rawBytes = { headers: { Accept: 'application/octet-stream' } };
+
 describe('pos-html-fragment', () => {
   beforeEach(() => {
     session.dispose();
   });
 
-  it('renders the fragment fetched from src', async () => {
+  it('renders the fragment fetched as raw bytes', async () => {
     const os = mockPodOS();
     mockOsProvider(os);
     vi.when(os.files().fetchFile)
-      .calledWith('https://pod.test/tools/recipe.html')
+      .calledWith('https://pod.test/tools/recipe.html', rawBytes)
       .thenResolve({
         blob: () => new Blob(['<h1>Pasta</h1>'], { type: 'text/html' }),
       } as BinaryFile);
@@ -27,7 +29,7 @@ describe('pos-html-fragment', () => {
     const page = await render(<pos-html-fragment src="https://pod.test/tools/recipe.html"></pos-html-fragment>);
     await page.waitForChanges();
 
-    expect(os.files().fetchFile).toHaveBeenCalledWith('https://pod.test/tools/recipe.html');
+    expect(os.files().fetchFile).toHaveBeenCalledWith('https://pod.test/tools/recipe.html', rawBytes);
     expect(page.root.innerHTML).toEqualHtml('<h1>Pasta</h1>');
   });
 
@@ -35,7 +37,7 @@ describe('pos-html-fragment', () => {
     const os = mockPodOS();
     mockOsProvider(os);
     vi.when(os.files().fetchFile)
-      .calledWith('https://pod.test/tools/recipe.html')
+      .calledWith('https://pod.test/tools/recipe.html', rawBytes)
       .thenReturn(new Promise(() => null));
 
     const page = await render(<pos-html-fragment src="https://pod.test/tools/recipe.html"></pos-html-fragment>);
@@ -53,7 +55,7 @@ describe('pos-html-fragment', () => {
       blob: () => null,
     } as unknown as BrokenFileData;
     vi.when(os.files().fetchFile)
-      .calledWith('https://pod.test/tools/missing.html')
+      .calledWith('https://pod.test/tools/missing.html', rawBytes)
       .thenResolve(brokenFile as unknown as BinaryFile);
     (BrokenFile as Mock).mockReturnValue(<div class="error">404 - Not Found</div>);
 
@@ -70,7 +72,7 @@ describe('pos-html-fragment', () => {
     const os = mockPodOS();
     mockOsProvider(os);
     vi.when(os.files().fetchFile)
-      .calledWith('https://pod.test/tools/unsafe.html')
+      .calledWith('https://pod.test/tools/unsafe.html', rawBytes)
       .thenResolve({
         blob: () => new Blob(['<h1><pos-unknown>B</pos-unknown></h1>'], { type: 'text/html' }),
       } as BinaryFile);
@@ -87,7 +89,7 @@ describe('pos-html-fragment', () => {
   it('re-fetches the fragment when fetch() is called', async () => {
     const os = mockPodOS();
     mockOsProvider(os);
-    const fetched = vi.when(os.files().fetchFile).calledWith('https://pod.test/tools/recipe.html');
+    const fetched = vi.when(os.files().fetchFile).calledWith('https://pod.test/tools/recipe.html', rawBytes);
     fetched.thenResolve({
       blob: () => new Blob(['<h1>Pasta</h1>'], { type: 'text/html' }),
     } as BinaryFile);
@@ -111,7 +113,7 @@ describe('pos-html-fragment', () => {
   it('re-fetches the fragment when the user logs in', async () => {
     const os = mockPodOS();
     mockOsProvider(os);
-    const fetched = vi.when(os.files().fetchFile).calledWith('https://pod.test/tools/recipe.html');
+    const fetched = vi.when(os.files().fetchFile).calledWith('https://pod.test/tools/recipe.html', rawBytes);
     fetched.thenResolve({
       blob: () => new Blob(['<h1>Pasta</h1>'], { type: 'text/html' }),
     } as BinaryFile);
@@ -133,7 +135,7 @@ describe('pos-html-fragment', () => {
     session.state.isLoggedIn = true;
     const os = mockPodOS();
     mockOsProvider(os);
-    const fetched = vi.when(os.files().fetchFile).calledWith('https://pod.test/tools/recipe.html');
+    const fetched = vi.when(os.files().fetchFile).calledWith('https://pod.test/tools/recipe.html', rawBytes);
     fetched.thenResolve({
       blob: () => new Blob(['<h1>Pasta</h1>'], { type: 'text/html' }),
     } as BinaryFile);
@@ -155,7 +157,7 @@ describe('pos-html-fragment', () => {
     const os = mockPodOS();
     mockOsProvider(os);
     vi.when(os.files().fetchFile)
-      .calledWith('https://pod.test/tools/recipe.html')
+      .calledWith('https://pod.test/tools/recipe.html', rawBytes)
       .thenReject(new Error('network error'));
 
     const page = await render(<pos-html-fragment src="https://pod.test/tools/recipe.html"></pos-html-fragment>);
@@ -171,7 +173,7 @@ describe('pos-html-fragment', () => {
     const os = mockPodOS();
     mockOsProvider(os);
     vi.when(os.files().fetchFile)
-      .calledWith('https://pod.test/tools/recipe.html', { integrity: 'sha384-abc' })
+      .calledWith('https://pod.test/tools/recipe.html', { ...rawBytes, integrity: 'sha384-abc' })
       .thenResolve({
         blob: () => new Blob(['<h1>Pasta</h1>'], { type: 'text/html' }),
       } as BinaryFile);
@@ -182,6 +184,7 @@ describe('pos-html-fragment', () => {
     await page.waitForChanges();
 
     expect(os.files().fetchFile).toHaveBeenCalledWith('https://pod.test/tools/recipe.html', {
+      ...rawBytes,
       integrity: 'sha384-abc',
     });
     expect(page.root.innerHTML).toEqualHtml('<h1>Pasta</h1>');
@@ -191,7 +194,7 @@ describe('pos-html-fragment', () => {
     const os = mockPodOS();
     mockOsProvider(os);
     vi.when(os.files().fetchFile)
-      .calledWith('https://pod.test/tools/recipe.html', { integrity: 'sha384-old' })
+      .calledWith('https://pod.test/tools/recipe.html', { ...rawBytes, integrity: 'sha384-old' })
       .thenResolve({
         blob: () => new Blob(['<h1>Pasta</h1>'], { type: 'text/html' }),
       } as BinaryFile);
@@ -203,7 +206,7 @@ describe('pos-html-fragment', () => {
     expect(page.root.innerHTML).toEqualHtml('<h1>Pasta</h1>');
 
     vi.when(os.files().fetchFile)
-      .calledWith('https://pod.test/tools/recipe.html', { integrity: 'sha384-new' })
+      .calledWith('https://pod.test/tools/recipe.html', { ...rawBytes, integrity: 'sha384-new' })
       .thenResolve({
         blob: () => new Blob(['<h1>Risotto</h1>'], { type: 'text/html' }),
       } as BinaryFile);
@@ -212,6 +215,7 @@ describe('pos-html-fragment', () => {
     await page.waitForChanges();
 
     expect(os.files().fetchFile).toHaveBeenLastCalledWith('https://pod.test/tools/recipe.html', {
+      ...rawBytes,
       integrity: 'sha384-new',
     });
     expect(page.root.innerHTML).toEqualHtml('<h1>Risotto</h1>');

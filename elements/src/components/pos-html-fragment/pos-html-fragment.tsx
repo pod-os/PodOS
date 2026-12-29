@@ -51,9 +51,9 @@ export class PosHtmlFragment implements PodOsAware {
     this.state = { kind: 'loading' };
 
     try {
-      const file = this.integrity
-        ? await this.os.files().fetchFile(this.src, { integrity: this.integrity })
-        : await this.os.files().fetchFile(this.src);
+      const init: RequestInit = { headers: { Accept: 'application/octet-stream' } };
+      if (this.integrity) init.integrity = this.integrity;
+      const file = await this.os.files().fetchFile(this.src, init);
       const blob = file.blob();
       if (!blob) {
         this.state = { kind: 'broken', file: file as BrokenFileData };
