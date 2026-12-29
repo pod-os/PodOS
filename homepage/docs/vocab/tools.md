@@ -75,6 +75,7 @@ An `ac:Invocation` that renders an HTML fragment inside PodOS.
 | Property | Expected type | Description |
 |---|---|---|
 | `schema:url` | Literal | The URL of the HTML fragment to render. |
+| `tools:integrity` | Literal | Optional Subresource Integrity metadata (e.g. `sha384-…`) the fragment must match. |
 
 ## Examples
 
@@ -161,8 +162,13 @@ current page.
     ac:invocation <#recipe-pane-inv> .
 
 <#recipe-pane-inv> a tools:HtmlFragmentInvocation ;
-    schema:url "https://alice.pod.example/tools/recipe.html" .
+    schema:url "https://alice.pod.example/tools/recipe.html" ;
+    tools:integrity "sha384-zxJWP/1AYkZ03VtWmhmlhxbBmcTXwmEpM+EnuceWppcLlCr0gqNN4mT9wdSi9aTr" .
 ```
+
+The `tools:integrity` property is optional. When present, PodOS verifies the
+fetched fragment against the Subresource Integrity hash and refuses to render a
+mismatch.
 
 ## Validation
 
@@ -173,7 +179,7 @@ The Turtle file includes SHACL shapes that check:
 - every capability declares exactly one `ac:action`;
 - app capabilities use `ac:UriTemplateInvocation` with a `hydra:template`;
 - tool capabilities use `tools:HtmlFragmentInvocation`;
-- HTML fragment invocations have exactly one `schema:url`.
+- HTML fragment invocations have exactly one `schema:url` and at most one `tools:integrity`.
 
 ## See also
 
