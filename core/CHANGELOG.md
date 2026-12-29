@@ -8,6 +8,10 @@ and this project adheres to
 
 ## 0.36.0
 
+### Added
+
+- [`FileFetcher.fetchFile`](https://pod-os.org/reference/core/classes/filefetcher/#fetchfile) and [`FileGateway.fetchFile`](https://pod-os.org/reference/core/classes/filegateway/#fetchfile) accept optional request options that are passed to the authenticated fetch, such as an `integrity` hash.
+
 ### Changed
 
 - [`PodOS.files`](https://pod-os.org/reference/core/classes/podos/#files):

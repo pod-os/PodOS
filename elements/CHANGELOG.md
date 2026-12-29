@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## 0.47.0
 
+### Added
+
+- [pos-html-fragment](https://pod-os.org/reference/elements/components/pos-html-fragment/): New element that renders sanitised HTML fragments.
+
 ### Fixed
 
 - [pos-tool-source-editor](https://pod-os.org/reference/elements/tools/pos-tool-source-editor/): After updating RDF sources, the new data will be shown in other tools, like the data tool
