@@ -17,6 +17,8 @@ import { startSolidServer, stopSolidServer } from './css/server';
 interface Pod {
   /** Upload a turtle fixture and return its URL */
   putTurtle(path: string, content: string): Promise<string>;
+  /** Upload an HTML fixture and return its URL */
+  putHtml(path: string, content: string): Promise<string>;
   /** Restrict a resource to read-only for everyone */
   makeReadOnly(path: string): Promise<void>;
 }
@@ -70,6 +72,20 @@ export const test = stencilTest.extend<TestFixtures, WorkerFixtures>({
         const response = await fetch(url, {
           method: 'PUT',
           headers: { 'content-type': 'text/turtle' },
+          body: content,
+        });
+        if (!response.ok) {
+          throw new Error(`Failed to deploy fixture ${path}: ${response.status}`);
+        }
+        return url;
+      },
+
+      /** Upload an HTML fixture and return its URL */
+      async putHtml(path: string, content: string) {
+        const url = `${solidServer}${path}`;
+        const response = await fetch(url, {
+          method: 'PUT',
+          headers: { 'content-type': 'text/html' },
           body: content,
         });
         if (!response.ok) {

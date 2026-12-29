@@ -52,6 +52,7 @@
     "@uppy/webcam": "^5.1.0",
     "@uvdsl/solid-oidc-client-browser": "^0.1.3",
     "codemirror": "^6.0.2",
+    "dompurify": "~3.3.0",
     "idb": "^8.0.4",
     "lezer-turtle": "^0.1.0",
     "neverthrow": "^8.2.0",

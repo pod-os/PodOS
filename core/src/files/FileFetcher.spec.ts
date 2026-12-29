@@ -20,7 +20,7 @@ describe("FileFetcher", () => {
 
       // and an authenticated fetch for an image url returns the blob
       vi.when(session.authenticatedFetch)
-        .calledWith("https://pod.test/image.png")
+        .calledWith("https://pod.test/image.png", undefined)
         .thenResolve({
           ok: true,
           status: 200,
@@ -48,7 +48,7 @@ describe("FileFetcher", () => {
 
       // and an authenticated fetch for an image url returns a http error code
       vi.when(session.authenticatedFetch)
-        .calledWith("https://pod.test/image.png")
+        .calledWith("https://pod.test/image.png", undefined)
         .thenResolve({
           ok: false,
           status: 404,
@@ -70,6 +70,39 @@ describe("FileFetcher", () => {
       );
       // and the url is present
       expect(file.url).toEqual("https://pod.test/image.png");
+    });
+
+    it("passes request options to the authenticated fetch", async () => {
+      // given a session
+      const session = mockSession();
+
+      // and an authenticated fetch that only matches with the integrity option
+      vi.when(session.authenticatedFetch)
+        .calledWith("https://pod.test/image.png", {
+          integrity: "sha384-abc",
+        })
+        .thenResolve({
+          ok: true,
+          status: 200,
+          statusText: "OK",
+          headers: new Headers({
+            "Content-Type": "image/png",
+          }),
+          blob: () => Promise.resolve(new Blob(["1"])),
+        } as Response);
+
+      // when fetching a file with request options
+      const file = await new FileFetcher(session).fetchFile(
+        "https://pod.test/image.png",
+        { integrity: "sha384-abc" },
+      );
+
+      // then the file is fetched with those options
+      expect(file).toBeInstanceOf(BinaryFile);
+      expect(session.authenticatedFetch).toHaveBeenCalledWith(
+        "https://pod.test/image.png",
+        { integrity: "sha384-abc" },
+      );
     });
   });
 

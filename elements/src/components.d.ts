@@ -178,6 +178,25 @@ export namespace Components {
     interface PosGettingStarted {
     }
     /**
+     * Fetches the raw bytes of an HTML fragment with the authenticated session,
+     * verifies their integrity if a hash is given, sanitizes the HTML and renders
+     * it inside the page.
+     */
+    interface PosHtmlFragment {
+        /**
+          * Re-fetches the fragment from `src`.
+         */
+        "fetch": () => Promise<void>;
+        /**
+          * Subresource Integrity metadata (e.g. `sha384-…`) the fetched fragment must match.
+         */
+        "integrity"?: string;
+        /**
+          * URL of the HTML fragment to render.
+         */
+        "src": string;
+    }
+    /**
      * Tries fetch an image with the solid authentication, and can visualize http errors like 403 or 404 if this fails.
      * Falls back to classic `<img src="...">` on network errors like CORS.
      * Renders a normal link if even this fails.
@@ -506,6 +525,10 @@ export interface PosDocumentCustomEvent<T> extends CustomEvent<T> {
 export interface PosGettingStartedCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLPosGettingStartedElement;
+}
+export interface PosHtmlFragmentCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLPosHtmlFragmentElement;
 }
 export interface PosImageCustomEvent<T> extends CustomEvent<T> {
     detail: T;
@@ -917,6 +940,28 @@ declare global {
     var HTMLPosGettingStartedElement: {
         prototype: HTMLPosGettingStartedElement;
         new (): HTMLPosGettingStartedElement;
+    };
+    interface HTMLPosHtmlFragmentElementEventMap {
+        "pod-os:init": any;
+    }
+    /**
+     * Fetches the raw bytes of an HTML fragment with the authenticated session,
+     * verifies their integrity if a hash is given, sanitizes the HTML and renders
+     * it inside the page.
+     */
+    interface HTMLPosHtmlFragmentElement extends Components.PosHtmlFragment, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLPosHtmlFragmentElementEventMap>(type: K, listener: (this: HTMLPosHtmlFragmentElement, ev: PosHtmlFragmentCustomEvent<HTMLPosHtmlFragmentElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLPosHtmlFragmentElementEventMap>(type: K, listener: (this: HTMLPosHtmlFragmentElement, ev: PosHtmlFragmentCustomEvent<HTMLPosHtmlFragmentElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLPosHtmlFragmentElement: {
+        prototype: HTMLPosHtmlFragmentElement;
+        new (): HTMLPosHtmlFragmentElement;
     };
     interface HTMLPosImageElementEventMap {
         "pod-os:resource-loaded": string;
@@ -1512,6 +1557,7 @@ declare global {
         "pos-error-toast": HTMLPosErrorToastElement;
         "pos-example-resources": HTMLPosExampleResourcesElement;
         "pos-getting-started": HTMLPosGettingStartedElement;
+        "pos-html-fragment": HTMLPosHtmlFragmentElement;
         "pos-image": HTMLPosImageElement;
         "pos-internal-router": HTMLPosInternalRouterElement;
         "pos-label": HTMLPosLabelElement;
@@ -1748,6 +1794,22 @@ declare namespace LocalJSX {
     }
     interface PosGettingStarted {
         "onPod-os:login"?: (event: PosGettingStartedCustomEvent<void>) => void;
+    }
+    /**
+     * Fetches the raw bytes of an HTML fragment with the authenticated session,
+     * verifies their integrity if a hash is given, sanitizes the HTML and renders
+     * it inside the page.
+     */
+    interface PosHtmlFragment {
+        /**
+          * Subresource Integrity metadata (e.g. `sha384-…`) the fetched fragment must match.
+         */
+        "integrity"?: string;
+        "onPod-os:init"?: (event: PosHtmlFragmentCustomEvent<any>) => void;
+        /**
+          * URL of the HTML fragment to render.
+         */
+        "src"?: string;
     }
     /**
      * Tries fetch an image with the solid authentication, and can visualize http errors like 403 or 404 if this fails.
@@ -2115,6 +2177,10 @@ declare namespace LocalJSX {
         "src": string;
         "alt": string;
     }
+    interface PosHtmlFragmentAttributes {
+        "src": string;
+        "integrity": string;
+    }
     interface PosImageAttributes {
         "src": string;
         "alt": string;
@@ -2212,6 +2278,7 @@ declare namespace LocalJSX {
         "pos-error-toast": PosErrorToast;
         "pos-example-resources": PosExampleResources;
         "pos-getting-started": PosGettingStarted;
+        "pos-html-fragment": Omit<PosHtmlFragment, keyof PosHtmlFragmentAttributes> & { [K in keyof PosHtmlFragment & keyof PosHtmlFragmentAttributes]?: PosHtmlFragment[K] } & { [K in keyof PosHtmlFragment & keyof PosHtmlFragmentAttributes as `attr:${K}`]?: PosHtmlFragmentAttributes[K] } & { [K in keyof PosHtmlFragment & keyof PosHtmlFragmentAttributes as `prop:${K}`]?: PosHtmlFragment[K] };
         "pos-image": Omit<PosImage, keyof PosImageAttributes> & { [K in keyof PosImage & keyof PosImageAttributes]?: PosImage[K] } & { [K in keyof PosImage & keyof PosImageAttributes as `attr:${K}`]?: PosImageAttributes[K] } & { [K in keyof PosImage & keyof PosImageAttributes as `prop:${K}`]?: PosImage[K] };
         "pos-internal-router": Omit<PosInternalRouter, keyof PosInternalRouterAttributes> & { [K in keyof PosInternalRouter & keyof PosInternalRouterAttributes]?: PosInternalRouter[K] } & { [K in keyof PosInternalRouter & keyof PosInternalRouterAttributes as `attr:${K}`]?: PosInternalRouterAttributes[K] } & { [K in keyof PosInternalRouter & keyof PosInternalRouterAttributes as `prop:${K}`]?: PosInternalRouter[K] };
         "pos-label": PosLabel;
@@ -2294,6 +2361,12 @@ declare module "@stencil/core" {
             "pos-error-toast": LocalJSX.IntrinsicElements["pos-error-toast"] & JSXBase.HTMLAttributes<HTMLPosErrorToastElement>;
             "pos-example-resources": LocalJSX.IntrinsicElements["pos-example-resources"] & JSXBase.HTMLAttributes<HTMLPosExampleResourcesElement>;
             "pos-getting-started": LocalJSX.IntrinsicElements["pos-getting-started"] & JSXBase.HTMLAttributes<HTMLPosGettingStartedElement>;
+            /**
+             * Fetches the raw bytes of an HTML fragment with the authenticated session,
+             * verifies their integrity if a hash is given, sanitizes the HTML and renders
+             * it inside the page.
+             */
+            "pos-html-fragment": LocalJSX.IntrinsicElements["pos-html-fragment"] & JSXBase.HTMLAttributes<HTMLPosHtmlFragmentElement>;
             /**
              * Tries fetch an image with the solid authentication, and can visualize http errors like 403 or 404 if this fails.
              * Falls back to classic `<img src="...">` on network errors like CORS.
