@@ -3,7 +3,21 @@ import { Store } from "../Store";
 import { sym } from "rdflib";
 import { ac, hydra, odrl, schema, tools } from "../namespaces";
 import { OpenWithApp } from "../open-with";
-import { parseTemplate } from "url-template";
+import { parseTemplate, Template } from "url-template";
+
+/**
+ * Maps a URI template variable to the property it represents
+ */
+export interface UriTemplateMapping {
+  /**
+   * Name of the variable in the URI template
+   */
+  variable: string;
+  /**
+   * URI of the property the variable represents
+   */
+  property: string;
+}
 
 /**
  * Invocation by navigation: the Consumer expands the template, resolves the
@@ -19,6 +33,10 @@ export interface UriTemplateInvocation {
    * URI template expanded to invoke the app
    */
   appUrlTemplate: string;
+  /**
+   * Mappings of template variables to properties
+   */
+  mappings: UriTemplateMapping[];
 }
 
 /**
@@ -123,10 +141,25 @@ export class ToolIndex extends Thing {
             ) &&
             capability.invocation.kind === "uri-template",
         )
-        .map((capability) => ({
-          name: registration.label,
-          urlTemplate: parseTemplate(capability.invocation.appUrlTemplate),
-        })),
+        .map((capability): OpenWithApp => {
+          const template = parseTemplate(capability.invocation.appUrlTemplate);
+          const openMapping = capability.invocation.mappings.find(
+            (it) => it.property === ac("open").value,
+          );
+          if (!openMapping) {
+            return { name: registration.label, urlTemplate: template };
+          }
+
+          const urlTemplate: Template = {
+            expand: (context) =>
+              template.expand({
+                ...context,
+                [openMapping.variable]: context.uri,
+              }),
+          };
+
+          return { name: registration.label, urlTemplate };
+        }),
     );
   }
 
@@ -168,9 +201,48 @@ export class ToolIndex extends Thing {
       return undefined;
     }
 
+    const mappings = this.store
+      .statementsMatching(
+        sym(invocationUri),
+        hydra("mapping"),
+        null,
+        sym(this.uri),
+      )
+      .flatMap((statement) => {
+        const mappingNode = statement.object;
+        if (
+          mappingNode.termType !== "BlankNode" &&
+          mappingNode.termType !== "NamedNode"
+        ) {
+          return [];
+        }
+
+        const variableNode = this.store.any(
+          mappingNode,
+          hydra("variable"),
+          null,
+          sym(this.uri),
+        );
+        const propertyNode = this.store.any(
+          mappingNode,
+          hydra("property"),
+          null,
+          sym(this.uri),
+        );
+        if (
+          variableNode?.termType !== "Literal" ||
+          propertyNode?.termType !== "NamedNode"
+        ) {
+          return [];
+        }
+
+        return [{ variable: variableNode.value, property: propertyNode.value }];
+      });
+
     return {
       kind: "uri-template",
       appUrlTemplate,
+      mappings,
     };
   }
 }
