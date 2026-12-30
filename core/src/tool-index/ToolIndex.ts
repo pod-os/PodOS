@@ -1,7 +1,28 @@
 import { Thing } from "../thing";
 import { Store } from "../Store";
 import { sym } from "rdflib";
-import { schema } from "../namespaces";
+import { ac, hydra, schema, tools } from "../namespaces";
+
+/**
+ * Invocation by navigation: the Consumer expands the template, resolves the
+ * result against the application's deployment IRI, and navigates the user
+ * agent to it via HTTP GET.
+ */
+export interface UriTemplateInvocation {
+  /**
+   * Discriminator for URI-template invocations
+   */
+  kind: "uri-template";
+  /**
+   * URI template expanded to invoke the app
+   */
+  appUrlTemplate: string;
+}
+
+/**
+ * How a capability is invoked
+ */
+export type ToolInvocation = UriTemplateInvocation;
 
 /**
  * A capability of a tool, describing an action on resource types
@@ -15,6 +36,10 @@ export interface ToolCapability {
    * URIs of the resource types the action can be performed on
    */
   resourceTypes: string[];
+  /**
+   * How the capability is invoked
+   */
+  invocation: ToolInvocation;
 }
 
 /**
@@ -49,7 +74,7 @@ export class ToolIndex extends Thing {
   listAll(): ToolRegistration[] {
     const registrationStatements = this.store.statementsMatching(
       sym(this.uri),
-      sym("https://pod-os.org/vocab/tools#registration"),
+      tools("registration"),
       null,
       sym(this.uri),
     );
@@ -66,11 +91,11 @@ export class ToolIndex extends Thing {
       const capabilities = this.store
         .statementsMatching(
           sym(registrationUri),
-          sym("https://www.w3.org/ns/ac#capability"),
+          ac("capability"),
           null,
           sym(this.uri),
         )
-        .map((it) => this.readCapability(it.object.value));
+        .flatMap((it) => this.readCapability(it.object.value) ?? []);
 
       return {
         uri: registrationUri,
@@ -80,26 +105,47 @@ export class ToolIndex extends Thing {
     });
   }
 
-  private readCapability(capabilityUri: string): ToolCapability {
-    const action =
-      this.store.anyValue(
-        sym(capabilityUri),
-        sym("https://www.w3.org/ns/ac#action"),
-        null,
-        sym(this.uri),
-      ) ?? "";
-    const resourceTypes = this.store
-      .statementsMatching(
-        sym(capabilityUri),
-        sym("https://www.w3.org/ns/ac#resourceType"),
-        null,
-        sym(this.uri),
-      )
-      .map((it) => it.object.value);
+  private readCapability(capabilityUri: string): ToolCapability | undefined {
+    const capability = this.store.get(capabilityUri);
+    const invocation = this.readInvocation(capability);
+    if (!invocation) {
+      return undefined;
+    }
 
     return {
-      action,
-      resourceTypes,
+      action: capability.anyValue(ac("action").value) ?? "",
+      resourceTypes: capability
+        .relations(ac("resourceType").value)
+        .flatMap((it) => it.uris),
+      invocation,
+    };
+  }
+
+  private readInvocation(capability: Thing): ToolInvocation | undefined {
+    const [invocationUri] = capability
+      .relations(ac("invocation").value)
+      .flatMap((it) => it.uris);
+    if (!invocationUri) {
+      return undefined;
+    }
+
+    const invocation = this.store.get(invocationUri);
+    const hasUriTemplateInvocationType = invocation
+      .types()
+      .map((it) => it.uri)
+      .includes(ac("UriTemplateInvocation").value);
+    if (!hasUriTemplateInvocationType) {
+      return undefined;
+    }
+
+    const appUrlTemplate = invocation.anyValue(hydra("template").value);
+    if (appUrlTemplate === undefined) {
+      return undefined;
+    }
+
+    return {
+      kind: "uri-template",
+      appUrlTemplate,
     };
   }
 }
