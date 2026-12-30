@@ -4,6 +4,7 @@ import { sym } from "rdflib";
 import { ac, hydra, odrl, schema, tools } from "../namespaces";
 import { OpenWithApp } from "../open-with";
 import { parseTemplate, Template } from "url-template";
+import { Problem } from "../problems";
 
 /**
  * Maps a URI template variable to the property it represents
@@ -43,6 +44,24 @@ export interface UriTemplateInvocation {
  * How a capability is invoked
  */
 export type ToolInvocation = UriTemplateInvocation;
+
+/**
+ * An invocation cannot be used to open a resource because its template has no
+ * mapping for the ac:open property.
+ */
+export interface MissingOpenMappingProblem extends Problem {
+  type: "missing-open-mapping";
+  template: string;
+}
+
+/**
+ * Apps proposed for a resource, together with problems from invocations that
+ * could not be used.
+ */
+export interface AppProposals {
+  apps: OpenWithApp[];
+  problems: MissingOpenMappingProblem[];
+}
 
 /**
  * A capability of a tool, describing an action on resource types
@@ -128,39 +147,49 @@ export class ToolIndex extends Thing {
   /**
    * Proposes apps whose display capability matches the resource's type.
    */
-  proposeAppsFor(resource: Thing): OpenWithApp[] {
+  proposeAppsFor(resource: Thing): AppProposals {
     const resourceTypeUris = resource.types().map((it) => it.uri);
+    const apps: OpenWithApp[] = [];
+    const problems: MissingOpenMappingProblem[] = [];
 
-    return this.listAll().flatMap((registration) =>
-      registration.capabilities
-        .filter(
-          (capability) =>
-            capability.action === odrl("display").value &&
-            capability.resourceTypes.some((it) =>
-              resourceTypeUris.includes(it),
-            ) &&
-            capability.invocation.kind === "uri-template",
-        )
-        .map((capability): OpenWithApp => {
-          const template = parseTemplate(capability.invocation.appUrlTemplate);
-          const openMapping = capability.invocation.mappings.find(
-            (it) => it.property === ac("open").value,
-          );
-          if (!openMapping) {
-            return { name: registration.label, urlTemplate: template };
-          }
+    for (const registration of this.listAll()) {
+      for (const capability of registration.capabilities) {
+        if (
+          capability.action !== odrl("display").value ||
+          !capability.resourceTypes.some((it) =>
+            resourceTypeUris.includes(it),
+          ) ||
+          capability.invocation.kind !== "uri-template"
+        ) {
+          continue;
+        }
 
-          const urlTemplate: Template = {
-            expand: (context) =>
-              template.expand({
-                ...context,
-                [openMapping.variable]: context.uri,
-              }),
-          };
+        const openMapping = capability.invocation.mappings.find(
+          (it) => it.property === ac("open").value,
+        );
+        if (!openMapping) {
+          problems.push({
+            type: "missing-open-mapping",
+            title: "No ac:open mapping for URI template invocation",
+            detail: `The invocation template "${capability.invocation.appUrlTemplate}" has no mapping to ac:open`,
+            template: capability.invocation.appUrlTemplate,
+          });
+          continue;
+        }
 
-          return { name: registration.label, urlTemplate };
-        }),
-    );
+        const template = parseTemplate(capability.invocation.appUrlTemplate);
+        const urlTemplate: Template = {
+          expand: (context) =>
+            template.expand({
+              [openMapping.variable]: context.uri,
+            }),
+        };
+
+        apps.push({ name: registration.label, urlTemplate });
+      }
+    }
+
+    return { apps, problems };
   }
 
   private readCapability(capabilityUri: string): ToolCapability | undefined {
