@@ -13,8 +13,8 @@
     dcterms:title "PodOS tools vocabulary"@en ;
     dcterms:description "A vocabulary and SHACL shapes for registering apps and HTML tools for use by PodOS."@en ;
     dcterms:created "2026-10-31"^^xsd:date ;
-    dcterms:modified "2026-11-14"^^xsd:date ;
-    owl:versionInfo "0.1.0" .
+    dcterms:modified "2026-12-29"^^xsd:date ;
+    owl:versionInfo "0.2.0" .
 
 tools:ToolIndex a rdfs:Class ;
     rdfs:label "Tool index"@en ;
@@ -41,7 +41,14 @@ tools:ToolRegistration a rdfs:Class ;
 tools:HtmlFragmentInvocation a rdfs:Class ;
     rdfs:subClassOf ac:Invocation ;
     rdfs:label "HTML fragment invocation"@en ;
-    rdfs:comment "An Application Capability invocation for rendering an HTML fragment, e.g. as an HTML tool in PodOS. The fragment is identified by a schema:url."@en ;
+    rdfs:comment "An Application Capability invocation for rendering an HTML fragment, e.g. as an HTML tool in PodOS. The fragment is identified by a schema:url and may be pinned with tools:integrity."@en ;
+    rdfs:isDefinedBy <https://pod-os.org/vocab/tools> .
+
+tools:integrity a rdf:Property ;
+    rdfs:label "integrity"@en ;
+    rdfs:comment "Subresource Integrity metadata (e.g. sha384-...) that the HTML fragment must match when fetched."@en ;
+    rdfs:domain tools:HtmlFragmentInvocation ;
+    rdfs:range xsd:string ;
     rdfs:isDefinedBy <https://pod-os.org/vocab/tools> .
 
 tools:toolIndex a rdf:Property ;
@@ -148,6 +155,12 @@ tools:HtmlFragmentInvocationShape a sh:NodeShape ;
         sh:path schema:url ;
         sh:minCount 1 ;
         sh:maxCount 1 ;
+        sh:nodeKind sh:Literal
+    ] ;
+    sh:property [
+        sh:path tools:integrity ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
         sh:nodeKind sh:Literal
     ] .
 

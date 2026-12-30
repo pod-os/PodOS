@@ -2,6 +2,7 @@
 
 - Status: accepted
 - Deciders: [jg10](https://jg10.solidcommunity.net/profile/card#me), [Angelo Veltens](https://angelo.veltens.org/profile/card#me)
+- Date: 2026-12-29
 
 Technical Story: The UI should offer to open resources in apps and tools (also known as panes) based on the user's recorded preferences ([#47 Enable opening resource with other apps (open-with)](https://github.com/pod-os/PodOS/issues/47), [#14 Loading user-defined components? / Dynamic component registration](https://github.com/pod-os/PodOS/issues/14))
 
@@ -46,6 +47,7 @@ Chosen option: "Self-host app and tool registration vocabulary based on Applicat
 - The registry consists of [application capability descriptions](https://dokieli.github.io/application-capability/), following an [emerging specification](https://github.com/solid/specification/issues/806)
 - Apps use the standard application capability description. The means by which the description is added to the registry is out of scope of both this ADR and the upstream specification
 - Tools/panes use a custom invocation subclass that PodOS (and other consumers) know how to invoke
+- Invocations may optionally pin the bytes they fetch with a Subresource Integrity hash (`tools:integrity`), which PodOS verifies when fetching them
 
 An example registration for an app, using the Application Capability Description specification.
 
@@ -87,7 +89,8 @@ ac:resourceType schema:Recipe;
 ac:invocation :tool1_rego_cap1_invocation1.
 
 :tool1_rego_cap1_invocation1 a tools:HtmlFragmentInvocation;
-schema:url "http://alice.pod.example/tools/recipe.html".
+schema:url "http://alice.pod.example/tools/recipe.html";
+tools:integrity "sha384-zxJWP/1AYkZ03VtWmhmlhxbBmcTXwmEpM+EnuceWppcLlCr0gqNN4mT9wdSi9aTr".
 ```
 
 ### Positive Consequences
