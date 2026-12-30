@@ -10,6 +10,7 @@ describe("ProfileGateway", () => {
   let getPreferencesFile: Mock;
   let getPublicTypeIndex: Mock;
   let getPrivateTypeIndex: Mock;
+  let getToolIndex: Mock;
   beforeEach(() => {
     // given a store
     store = {
@@ -21,10 +22,12 @@ describe("ProfileGateway", () => {
     getPreferencesFile = vi.fn();
     getPublicTypeIndex = vi.fn();
     getPrivateTypeIndex = vi.fn();
+    getToolIndex = vi.fn();
     profile = {
       getPreferencesFile,
       getPublicTypeIndex,
       getPrivateTypeIndex,
+      getToolIndex,
     } as unknown as WebIdProfile;
     const assume = vi.fn();
     vi.when(assume).calledWith(WebIdProfile).thenReturn(profile);
@@ -104,6 +107,24 @@ describe("ProfileGateway", () => {
     // then the public type index is fetched via the store
     expect(store.fetchAll).toHaveBeenCalledWith([
       "https://alice.example/settings/privateTypeIndex.ttl",
+    ]);
+  });
+
+  it("fetches the tool index", async () => {
+    // Given the profile has a tool index
+    getToolIndex.mockReturnValue(
+      "https://alice.example/settings/tool-index.ttl",
+    );
+
+    // and a profile gateway
+    const gateway = new ProfileGateway(store);
+
+    // when fetching the profile
+    await gateway.fetchProfile("https://alice.example/profile/card#me");
+
+    // then the tool index is fetched via the store
+    expect(store.fetchAll).toHaveBeenCalledWith([
+      "https://alice.example/settings/tool-index.ttl",
     ]);
   });
 
