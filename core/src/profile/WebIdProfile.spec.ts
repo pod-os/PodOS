@@ -3,6 +3,7 @@ import { graph, IndexedFormula, sym } from "rdflib";
 import { PodOsSession } from "../authentication";
 import { Store } from "../Store";
 import { WebIdProfile } from "./WebIdProfile";
+import { tools } from "../namespaces";
 
 describe("WebID profile", () => {
   let internalStore: IndexedFormula;
@@ -163,6 +164,56 @@ describe("WebID profile", () => {
       );
       const profile = new WebIdProfile("https://alice.test#me", store, false);
       expect(profile.getPrivateLabelIndexes()).toEqual([]);
+    });
+  });
+
+  describe("tool index", () => {
+    it("is undefined when nothing in store", () => {
+      const profile = new WebIdProfile("https://alice.test#me", store, false);
+      expect(profile.getToolIndex()).toBeUndefined();
+    });
+
+    it("is read from tools:toolIndex triple in profile document", () => {
+      internalStore.add(
+        sym("https://alice.test#me"),
+        tools("toolIndex"),
+        sym("https://alice.test/settings/tool-index.ttl"),
+        sym("https://alice.test"),
+      );
+      const profile = new WebIdProfile("https://alice.test#me", store, false);
+      expect(profile.getToolIndex()).toBe(
+        "https://alice.test/settings/tool-index.ttl",
+      );
+    });
+
+    it("is read from tools:toolIndex triple in preferences document", () => {
+      internalStore.add(
+        sym("https://alice.test#me"),
+        sym("http://www.w3.org/ns/pim/space#preferencesFile"),
+        sym("https://alice.test/preferences"),
+        sym("https://alice.test"),
+      );
+      internalStore.add(
+        sym("https://alice.test#me"),
+        tools("toolIndex"),
+        sym("https://alice.test/settings/tool-index.ttl"),
+        sym("https://alice.test/preferences"),
+      );
+      const profile = new WebIdProfile("https://alice.test#me", store, false);
+      expect(profile.getToolIndex()).toBe(
+        "https://alice.test/settings/tool-index.ttl",
+      );
+    });
+
+    it("ignores tools:toolIndex triple from elsewhere", () => {
+      internalStore.add(
+        sym("https://alice.test#me"),
+        tools("toolIndex"),
+        sym("https://alice.test/settings/tool-index.ttl"),
+        sym("https://evil.test"),
+      );
+      const profile = new WebIdProfile("https://alice.test#me", store, false);
+      expect(profile.getToolIndex()).toBeUndefined();
     });
   });
 

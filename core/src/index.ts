@@ -274,6 +274,10 @@ export class PodOS {
    * @returns An array of apps that can open the thing. The array is empty if no apps are found.
    */
   proposeAppsFor(thing: Thing): OpenWithApp[] {
-    return proposeAppsFor(thing);
+    return proposeAppsFor(
+      thing,
+      this.store,
+      this.observeSession().getValue().webId,
+    );
   }
 }

@@ -2,6 +2,7 @@ import { sym } from "rdflib";
 import { Thing } from "../thing";
 import { Store } from "../Store";
 import { ProfileQuery } from "@solid-data-modules/rdflib-utils";
+import { tools } from "../namespaces";
 
 /**
  * Allows finding things related to the WebID and their profile document
@@ -40,6 +41,32 @@ export class WebIdProfile extends Thing {
     if (!preferences) return undefined;
     const query = this.store.preferencesQuery(this.webId, preferences);
     return query.queryPrivateTypeIndex()?.value;
+  }
+
+  /**
+   * Returns the URI of the tool index document
+   */
+  getToolIndex(): string | undefined {
+    const profileToolIndex = this.store.each(
+      sym(this.webId),
+      tools("toolIndex"),
+      undefined,
+      sym(this.webId).doc(),
+    )[0];
+    if (profileToolIndex) {
+      return profileToolIndex.value;
+    }
+
+    const preferences = this.getPreferencesFile();
+    if (!preferences) {
+      return undefined;
+    }
+    return this.store.each(
+      sym(this.webId),
+      tools("toolIndex"),
+      undefined,
+      sym(preferences),
+    )[0]?.value;
   }
 
   /**

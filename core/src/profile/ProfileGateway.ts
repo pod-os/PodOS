@@ -31,8 +31,11 @@ export class ProfileGateway {
     }
     const publicTypeIndex = profile.getPublicTypeIndex();
     const privateTypeIndex = profile.getPrivateTypeIndex();
+    const toolIndex = profile.getToolIndex();
     await this.store.fetchAll(
-      [privateTypeIndex, publicTypeIndex].filter((it) => it !== undefined),
+      [privateTypeIndex, publicTypeIndex, toolIndex].filter(
+        (it) => it !== undefined,
+      ),
     );
     return profile;
   }
