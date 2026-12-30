@@ -2,8 +2,9 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { graph, IndexedFormula, lit, quad, sym } from "rdflib";
 import { PodOsSession } from "../authentication";
 import { ToolIndex } from "./ToolIndex";
-import { schema } from "../namespaces";
+import { ac, flow, hydra, odrl, schema, tools } from "../namespaces";
 import { Store } from "../Store";
+import { rdf } from "@solid-data-modules/rdflib-utils";
 
 describe("ToolIndex", () => {
   let internalStore: IndexedFormula;
@@ -38,7 +39,7 @@ describe("ToolIndex", () => {
       internalStore.addAll([
         quad(
           sym(toolIndexUri),
-          sym("https://pod-os.org/vocab/tools#registration"),
+          tools("registration"),
           sym(registrationUri),
           sym(toolIndexUri),
         ),
@@ -75,7 +76,7 @@ describe("ToolIndex", () => {
       internalStore.addAll([
         quad(
           sym(toolIndexUri),
-          sym("https://pod-os.org/vocab/tools#registration"),
+          tools("registration"),
           sym(registrationUri),
           sym(toolIndexUri),
         ),
@@ -87,37 +88,37 @@ describe("ToolIndex", () => {
         ),
         quad(
           sym(registrationUri),
-          sym("https://www.w3.org/ns/ac#capability"),
+          ac("capability"),
           sym(capabilityUri),
           sym(toolIndexUri),
         ),
         quad(
           sym(capabilityUri),
-          sym("https://www.w3.org/ns/ac#action"),
-          sym("http://www.w3.org/ns/odrl/2/display"),
+          ac("action"),
+          odrl("display"),
           sym(toolIndexUri),
         ),
         quad(
           sym(capabilityUri),
-          sym("https://www.w3.org/ns/ac#resourceType"),
-          sym("http://www.w3.org/2005/01/wf/flow#Task"),
+          ac("resourceType"),
+          flow("Task"),
           sym(toolIndexUri),
         ),
         quad(
           sym(capabilityUri),
-          sym("https://www.w3.org/ns/ac#invocation"),
+          ac("invocation"),
           sym(invocationUri),
           sym(toolIndexUri),
         ),
         quad(
           sym(invocationUri),
-          sym("http://www.w3.org/1999/02/22-rdf-syntax-ns#type"),
-          sym("https://www.w3.org/ns/ac#UriTemplateInvocation"),
+          rdf("type"),
+          ac("UriTemplateInvocation"),
           sym(toolIndexUri),
         ),
         quad(
           sym(invocationUri),
-          sym("http://www.w3.org/ns/hydra/core#template"),
+          hydra("template"),
           lit("https://issues.example/index.html?uri={uri}"),
           sym(toolIndexUri),
         ),
@@ -135,8 +136,8 @@ describe("ToolIndex", () => {
           label: "Issues",
           capabilities: [
             {
-              action: "http://www.w3.org/ns/odrl/2/display",
-              resourceTypes: ["http://www.w3.org/2005/01/wf/flow#Task"],
+              action: odrl("display").value,
+              resourceTypes: [flow("Task").value],
               invocation: {
                 kind: "uri-template",
                 appUrlTemplate: "https://issues.example/index.html?uri={uri}",
@@ -156,7 +157,7 @@ describe("ToolIndex", () => {
       internalStore.addAll([
         quad(
           sym(toolIndexUri),
-          sym("https://pod-os.org/vocab/tools#registration"),
+          tools("registration"),
           sym(registrationUri),
           sym(toolIndexUri),
         ),
@@ -168,20 +169,20 @@ describe("ToolIndex", () => {
         ),
         quad(
           sym(registrationUri),
-          sym("https://www.w3.org/ns/ac#capability"),
+          ac("capability"),
           sym(capabilityUri),
           sym(toolIndexUri),
         ),
         quad(
           sym(capabilityUri),
-          sym("https://www.w3.org/ns/ac#action"),
-          sym("http://www.w3.org/ns/odrl/2/display"),
+          ac("action"),
+          odrl("display"),
           sym(toolIndexUri),
         ),
         quad(
           sym(capabilityUri),
-          sym("https://www.w3.org/ns/ac#resourceType"),
-          sym("http://www.w3.org/2005/01/wf/flow#Task"),
+          ac("resourceType"),
+          flow("Task"),
           sym(toolIndexUri),
         ),
       ]);
@@ -199,6 +200,162 @@ describe("ToolIndex", () => {
           capabilities: [],
         },
       ]);
+    });
+  });
+
+  describe("proposeAppsFor", () => {
+    it("proposes an app whose capability matches the resource type", () => {
+      // Given: a tool index with an Issues app registration for wf:Task
+      const toolIndexUri = "https://alice.test/settings/tool-index.ttl";
+      const registrationUri = `${toolIndexUri}#issues-app`;
+      const capabilityUri = `${toolIndexUri}#issues-app-task-display`;
+      const invocationUri = `${toolIndexUri}#issues-app-task-display-inv`;
+      const resourceUri = "https://alice.test/tasks/task-1";
+
+      internalStore.addAll([
+        quad(
+          sym(toolIndexUri),
+          tools("registration"),
+          sym(registrationUri),
+          sym(toolIndexUri),
+        ),
+        quad(
+          sym(registrationUri),
+          schema("name"),
+          lit("Issues"),
+          sym(toolIndexUri),
+        ),
+        quad(
+          sym(registrationUri),
+          ac("capability"),
+          sym(capabilityUri),
+          sym(toolIndexUri),
+        ),
+        quad(
+          sym(capabilityUri),
+          ac("action"),
+          odrl("display"),
+          sym(toolIndexUri),
+        ),
+        quad(
+          sym(capabilityUri),
+          ac("resourceType"),
+          flow("Task"),
+          sym(toolIndexUri),
+        ),
+        quad(
+          sym(capabilityUri),
+          ac("invocation"),
+          sym(invocationUri),
+          sym(toolIndexUri),
+        ),
+        quad(
+          sym(invocationUri),
+          rdf("type"),
+          ac("UriTemplateInvocation"),
+          sym(toolIndexUri),
+        ),
+        quad(
+          sym(invocationUri),
+          hydra("template"),
+          lit("https://issues.example/index.html?uri={uri}"),
+          sym(toolIndexUri),
+        ),
+        quad(
+          sym(resourceUri),
+          rdf("type"),
+          flow("Task"),
+          sym(resourceUri),
+        ),
+      ]);
+
+      const toolIndex = new ToolIndex(toolIndexUri, store);
+      const resource = store.get(resourceUri);
+
+      // When: proposing apps for the resource
+      const apps = toolIndex.proposeAppsFor(resource);
+
+      // Then: the Issues app is proposed
+      expect(apps).toHaveLength(1);
+      expect(apps[0].name).toEqual("Issues");
+      expect(apps[0].urlTemplate.expand({ uri: resourceUri })).toEqual(
+        "https://issues.example/index.html?uri=https%3A%2F%2Falice.test%2Ftasks%2Ftask-1",
+      );
+    });
+
+    it("proposes no apps when the resource type does not match", () => {
+      // Given: a tool index with an Issues app registration for wf:Task
+      const toolIndexUri = "https://alice.test/settings/tool-index.ttl";
+      const registrationUri = `${toolIndexUri}#issues-app`;
+      const capabilityUri = `${toolIndexUri}#issues-app-task-display`;
+      const invocationUri = `${toolIndexUri}#issues-app-task-display-inv`;
+      const resourceUri = "https://alice.test/projects/project-1";
+
+      internalStore.addAll([
+        quad(
+          sym(toolIndexUri),
+          tools("registration"),
+          sym(registrationUri),
+          sym(toolIndexUri),
+        ),
+        quad(
+          sym(registrationUri),
+          schema("name"),
+          lit("Issues"),
+          sym(toolIndexUri),
+        ),
+        quad(
+          sym(registrationUri),
+          ac("capability"),
+          sym(capabilityUri),
+          sym(toolIndexUri),
+        ),
+        quad(
+          sym(capabilityUri),
+          ac("action"),
+          odrl("display"),
+          sym(toolIndexUri),
+        ),
+        quad(
+          sym(capabilityUri),
+          ac("resourceType"),
+          flow("Task"),
+          sym(toolIndexUri),
+        ),
+        quad(
+          sym(capabilityUri),
+          ac("invocation"),
+          sym(invocationUri),
+          sym(toolIndexUri),
+        ),
+        quad(
+          sym(invocationUri),
+          rdf("type"),
+          ac("UriTemplateInvocation"),
+          sym(toolIndexUri),
+        ),
+        quad(
+          sym(invocationUri),
+          hydra("template"),
+          lit("https://issues.example/index.html?uri={uri}"),
+          sym(toolIndexUri),
+        ),
+        quad(
+          sym(resourceUri),
+          rdf("type"),
+          sym("https://vocab.example#Project"),
+          sym(resourceUri),
+        ),
+      ]);
+
+      const toolIndex = new ToolIndex(toolIndexUri, store);
+      const resource = store.get(resourceUri);
+
+      // When: proposing apps for the resource
+      const apps = toolIndex.proposeAppsFor(resource);
+
+      // Then: no apps are proposed
+      expect(apps).toEqual([]);
     });
   });
 });

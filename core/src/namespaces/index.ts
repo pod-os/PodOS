@@ -7,6 +7,7 @@ export const flow = Namespace("http://www.w3.org/2005/01/wf/flow#");
 export const tools = Namespace("https://pod-os.org/vocab/tools#");
 export const ac = Namespace("https://www.w3.org/ns/ac#");
 export const hydra = Namespace("http://www.w3.org/ns/hydra/core#");
+export const odrl = Namespace("http://www.w3.org/ns/odrl/2/");
 export const iana = Namespace(
   "http://www.iana.org/assignments/link-relations/",
 );

@@ -1,7 +1,9 @@
 import { Thing } from "../thing";
 import { Store } from "../Store";
 import { sym } from "rdflib";
-import { ac, hydra, schema, tools } from "../namespaces";
+import { ac, hydra, odrl, schema, tools } from "../namespaces";
+import { OpenWithApp } from "../open-with";
+import { parseTemplate } from "url-template";
 
 /**
  * Invocation by navigation: the Consumer expands the template, resolves the
@@ -103,6 +105,29 @@ export class ToolIndex extends Thing {
         capabilities,
       };
     });
+  }
+
+  /**
+   * Proposes apps whose display capability matches the resource's type.
+   */
+  proposeAppsFor(resource: Thing): OpenWithApp[] {
+    const resourceTypeUris = resource.types().map((it) => it.uri);
+
+    return this.listAll().flatMap((registration) =>
+      registration.capabilities
+        .filter(
+          (capability) =>
+            capability.action === odrl("display").value &&
+            capability.resourceTypes.some((it) =>
+              resourceTypeUris.includes(it),
+            ) &&
+            capability.invocation.kind === "uri-template",
+        )
+        .map((capability) => ({
+          name: registration.label,
+          urlTemplate: parseTemplate(capability.invocation.appUrlTemplate),
+        })),
+    );
   }
 
   private readCapability(capabilityUri: string): ToolCapability | undefined {
