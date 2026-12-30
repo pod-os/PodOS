@@ -2,7 +2,7 @@ import { Thing } from "../thing";
 import { Store } from "../Store";
 import { sym } from "rdflib";
 import { ac, hydra, odrl, schema, tools } from "../namespaces";
-import { OpenWithApp } from "../open-with";
+import { OpenWithApp } from "../open-with/types";
 import { parseTemplate, Template } from "url-template";
 import { Problem } from "../problems";
 
